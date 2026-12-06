@@ -232,6 +232,18 @@ function renderScatter(products) {
   }
 
   graph.append(tag("p", `↕ ${yTitle} · ↔ ${xTitle} · ${bases[base.value].toLowerCase()}`, "plot-title"));
+  const frame = tag("div", undefined, "plot-frame");
+  const xName = nutrients[xNutrient.value][0].toLocaleLowerCase("es-AR");
+  const yName = nutrients[yNutrient.value][0].toLocaleLowerCase("es-AR");
+  const cornerRow = (vertical) => {
+    const row = tag("div", undefined, "plot-corners");
+    for (const horizontal of ["Menos", "Más"]) {
+      const corner = tag("p");
+      corner.append(tag("span", `${horizontal} ${xName}`), tag("span", `${vertical} ${yName}`));
+      row.append(corner);
+    }
+    return row;
+  };
   const plot = tag("div", undefined, "plot");
   plot.setAttribute("role", "group");
   plot.setAttribute("aria-label", `Gráfico de dispersión. Eje horizontal ${xTitle}. Eje vertical ${yTitle}.`);
@@ -278,7 +290,8 @@ function renderScatter(products) {
     button.addEventListener("blur", hideTooltip);
     plot.append(point.line, button, point.label);
   }
-  graph.append(plot);
+  frame.append(cornerRow("Más"), plot, cornerRow("Menos"));
+  graph.append(frame);
   const legends = tag("div", undefined, "encoding-legends");
   for (const [key, type, mapping] of [[colorNutrient.value, "Color", colorScale], [sizeNutrient.value, "Tamaño", sizeScale]]) {
     if (!key) continue;

@@ -68,7 +68,13 @@ select { min-height: 43px; padding: .45rem .55rem; color: var(--ink); background
 .encoding-controls select { width: 100%; }
 .graph { margin-top: 1.15rem; }
 .plot-title { font-weight: 700; font-size: .86rem; margin-bottom: .45rem; }
-.plot { position: relative; margin: .8rem .6rem 2.15rem 2.45rem; aspect-ratio: 1; border: 1px solid var(--control-border); background: var(--white); isolation: isolate; }
+.plot-frame { margin: .85rem .6rem 1rem 2.45rem; }
+.plot { position: relative; aspect-ratio: 1; border: 1px solid var(--control-border); background: var(--white); isolation: isolate; }
+.plot-corners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: .75rem; padding-bottom: .5rem; }
+.plot + .plot-corners { align-items: start; padding: 1.65rem 0 0; }
+.plot-corners p { color: var(--muted); font-size: .81rem; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.plot-corners p:last-child { text-align: right; }
+.plot-corners span { display: block; }
 .ticks { font-size: .69rem; color: var(--muted); }
 .grid-line { position: absolute; background: var(--grid); pointer-events: none; }
 .grid-line.vertical { top: 0; bottom: 0; width: 1px; }
@@ -138,5 +144,5 @@ td[data-heat] { border-inline-start: 2px solid var(--white); border-bottom: 2px 
   .axis-controls, .encoding-controls { grid-template-columns: 1fr; }
   .bar-row { grid-template-columns: minmax(4.2rem, 6.5rem) minmax(0, 1fr) 4.5rem; gap: .35rem; }
   .topbar a { font-size: .78rem; }
-  .plot { margin-right: .45rem; }
+  .plot-frame { margin-right: .45rem; }
 }
