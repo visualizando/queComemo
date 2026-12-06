@@ -159,7 +159,7 @@ function encoding(key, points) {
   const max = amounts.length ? Math.max(...amounts) : 0;
   return {
     min, max, available: amounts.length > 0,
-    color: (amount) => amount === null ? "transparent" : `hsl(90 30% ${max === min ? 38 : 68 - 43 * (amount - min) / (max - min)}%)`,
+    color: (amount) => amount === null ? "transparent" : `hsl(215 55% ${max === min ? 52 : 77 - 47 * (amount - min) / (max - min)}%)`,
     diameter: (amount) => amount === null ? 22 : 2 * Math.sqrt(49 + (max ? amount / max : 0) * 312),
   };
 }
@@ -362,7 +362,20 @@ function renderTable(products, axes) {
     const header = tag("th", measure(key));
     header.scope = "row";
     row.append(header);
-    for (const product of products) row.append(tag("td", display(value(product, key))));
+    const amounts = products.map((product) => value(product, key));
+    const known = amounts.filter((amount) => amount !== null);
+    const min = Math.min(...known);
+    const max = Math.max(...known);
+    for (const amount of amounts) {
+      const cell = tag("td", display(amount));
+      if (amount === null) {
+        cell.classList.add("heatmap-missing");
+      } else {
+        // Each nutrient uses its own range within the current comparison.
+        cell.dataset.heat = min === max ? "0" : Math.round(4 * (amount - min) / (max - min));
+      }
+      row.append(cell);
+    }
     body.append(row);
   }
   table.replaceChildren(head, body);

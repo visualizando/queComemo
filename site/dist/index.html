@@ -87,10 +87,15 @@
 
         <section class="panel data-panel" aria-labelledby="data-title">
           <div class="section-head"><h2 id="data-title">Tabla nutricional</h2><span id="table-base" class="muted"></span></div>
-          <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla nutricional desplazable">
-            <table id="nutrition-table"></table>
+          <div class="heatmap-legend" id="heatmap-legend">
+            <span>Menor valor</span>
+            <span class="heatmap-ramp" aria-hidden="true"><i data-heat="0"></i><i data-heat="1"></i><i data-heat="2"></i><i data-heat="3"></i><i data-heat="4"></i></span>
+            <span>Mayor valor</span>
           </div>
-          <p class="muted table-note">— Dato sin confirmar o ausente de la fuente. El 0 conserva el valor informado.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla nutricional desplazable">
+            <table id="nutrition-table" aria-describedby="heatmap-note"></table>
+          </div>
+          <p class="muted table-note" id="heatmap-note">Cada fila tiene su propia escala para los yogures seleccionados. Los valores iguales comparten tono. El guion indica que falta el dato.</p>
         </section>
 
         <details class="panel sources" id="fuentes">
