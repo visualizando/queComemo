@@ -183,6 +183,11 @@ function placeLabels(plot, points) {
       [gap, -gap - h], [-w - gap, gap], [gap, gap], [-w - gap, -gap - h],
       [-w / 2, -gap - h - 28], [-w / 2, gap + 28],
     ];
+    // Expand the search when several products share the same coordinates.
+    for (let row = 1; row <= points.length; row++) {
+      offsets.push([gap, -gap - h - row * (h + 7)], [gap, gap + row * (h + 7)]);
+      offsets.push([-w - gap, -gap - h - row * (h + 7)], [-w - gap, gap + row * (h + 7)]);
+    }
     let best;
     for (const [dx, dy] of offsets) {
       const left = Math.max(3, Math.min(width - w - 3, x + dx));
@@ -254,9 +259,7 @@ function renderScatter(products) {
     if ((colorNutrient.value && colorValue === null) || (sizeNutrient.value && sizeValue === null)) circle.classList.add("missing");
     button.append(circle);
     button.setAttribute("aria-label", `${point.product.marca}. ${keys.map((key) => `${nutrients[key][0]} ${display(value(point.product, key))} ${nutrients[key][1]}`).join(". ")}`);
-    point.label = tag("button", point.product.marca, "point-label");
-    point.label.type = "button";
-    point.label.tabIndex = -1;
+    point.label = tag("span", point.product.marca, "point-label");
     point.label.setAttribute("aria-hidden", "true");
     point.line = tag("span", undefined, "point-line");
     point.line.setAttribute("aria-hidden", "true");
@@ -292,6 +295,7 @@ function renderScatter(products) {
         samples.append(sample);
       }
       legend.append(samples);
+      legend.append(tag("span", type === "Color" ? "Más oscuro = mayor valor" : "Mayor área = mayor valor"));
     } else {
       legend.append(tag("span", "Sin datos en los productos seleccionados."));
     }

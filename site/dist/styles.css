@@ -86,7 +86,7 @@ select { min-height: 43px; padding: .45rem .55rem; color: var(--ink); background
 .plot-point.fit .point-circle { outline: 2px solid var(--accent-dark); outline-offset: 3px; }
 .point-circle.missing { border-style: dashed; background: var(--white); }
 .plot-point:hover, .plot-point:focus-visible { z-index: 5; }
-.point-label { position: absolute; z-index: 3; max-width: min(8.5rem, 40%); border: 0; border-radius: 4px; padding: 2px 4px; background: rgb(255 254 250 / 95%); color: var(--ink); font-size: .875rem; font-weight: 650; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.point-label { position: absolute; z-index: 3; max-width: min(8.5rem, 40%); border: 0; border-radius: 4px; padding: 2px 4px; background: rgb(255 254 250 / 95%); color: var(--ink); font-size: .875rem; font-weight: 650; line-height: 1.2; text-align: center; overflow-wrap: anywhere; cursor: pointer; }
 .point-label:hover { text-decoration: underline; text-underline-offset: 3px; }
 .point-line { position: absolute; height: 1px; background: #89927f; transform-origin: left center; z-index: 1; pointer-events: none; }
 .encoding-legends { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
