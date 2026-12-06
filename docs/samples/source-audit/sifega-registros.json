@@ -1,0 +1,270 @@
+{
+  "source": "ANMAT / SIFeGA",
+  "endpoint": "https://inal.sifega.anmat.gob.ar/consultadealimentos/index.server.php",
+  "retrieved_at_utc": "2026-11-11T00:51:16Z",
+  "query": {
+    "xajax": "search",
+    "tipo-busqueda": "registros",
+    "denominacion": "yogur natural",
+    "page": 1
+  },
+  "raw_xml_sha256": "e3ab91a5f55f8650d39dcd283996d394d57f2a91f55087cf974d72127496cde1",
+  "pagination_assignments": [
+    {
+      "target": "page",
+      "value": "1"
+    },
+    {
+      "target": "actualPageSearchAdd",
+      "value": "2"
+    },
+    {
+      "target": "actualPageSearchSub",
+      "value": "-"
+    },
+    {
+      "target": "lastPageSearch",
+      "value": null
+    },
+    {
+      "target": "lastPageSearch",
+      "value": null
+    },
+    {
+      "target": "lastPageSearch",
+      "value": null
+    },
+    {
+      "target": "lastPageSearch",
+      "value": null
+    },
+    {
+      "target": "lastPageSearch",
+      "value": null
+    },
+    {
+      "target": "lastPageSearch",
+      "value": null
+    },
+    {
+      "target": "lastPageSearch",
+      "value": null
+    },
+    {
+      "target": "lastPageSearch",
+      "value": null
+    },
+    {
+      "target": "lastPageSearch",
+      "value": null
+    },
+    {
+      "target": "lastPageSearch",
+      "value": null
+    },
+    {
+      "target": "lastPageSearch",
+      "value": null
+    },
+    {
+      "target": "lastPageSearch",
+      "value": null
+    },
+    {
+      "target": "lastPageSearch",
+      "value": "1"
+    },
+    {
+      "target": "actualPageSearchAdd",
+      "value": "-"
+    },
+    {
+      "target": "lastPageSearch",
+      "value": "1"
+    },
+    {
+      "target": "actualPageSearchAdd",
+      "value": "-"
+    },
+    {
+      "target": "lastPageSearch",
+      "value": "1"
+    },
+    {
+      "target": "actualPageSearchAdd",
+      "value": "-"
+    },
+    {
+      "target": "lastPageSearch",
+      "value": "1"
+    },
+    {
+      "target": "actualPageSearchAdd",
+      "value": "-"
+    }
+  ],
+  "rows": [
+    {
+      "jurisdiccion": "BUENOS AIRES",
+      "rnpa": "02724961",
+      "denominacion": "HELADO DE AGUA SABOR A YOGUR NATURAL. LIBRE DE GLUTEN",
+      "nombre_fantasia": "YOGUR HELADO SABOR GRIEGO",
+      "marca": "KARINAT",
+      "titular": "HEINLEIN FOODS S.A.",
+      "estado": "Vigente",
+      "url_ficha": "https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?2a02724961"
+    },
+    {
+      "jurisdiccion": "BUENOS AIRES",
+      "rnpa": "02727971",
+      "denominacion": "YOGUR NATURAL ENTERO FIRME ENDULZADO. LIBRE DE GLUTEN",
+      "nombre_fantasia": "YOGUR FIRME NATURAL",
+      "marca": "LA CASIANA",
+      "titular": "LÁCTEOS DON VICTORINO SRL",
+      "estado": "Vigente",
+      "url_ficha": "https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?2a02727971"
+    },
+    {
+      "jurisdiccion": "BUENOS AIRES",
+      "rnpa": "02735538",
+      "denominacion": "YOGUR NATURAL PARCIALMENTE DESCREMADO. LIBRE DE GLUTEN.",
+      "nombre_fantasia": "YOGUR GRIEGO",
+      "marca": "ZOI",
+      "titular": "ALIMENTOS ORIGINALES S.R.L",
+      "estado": "Vigente",
+      "url_ficha": "https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?2a02735538"
+    },
+    {
+      "jurisdiccion": "BUENOS AIRES",
+      "rnpa": "02735888",
+      "denominacion": "YOGUR NATURAL ENTERO  - LIBRE DE GLUTEN",
+      "nombre_fantasia": "",
+      "marca": "YATASTO",
+      "titular": "LACTEOS YATASTO SA",
+      "estado": "Vigente",
+      "url_ficha": "https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?2a02735888"
+    },
+    {
+      "jurisdiccion": "BUENOS AIRES",
+      "rnpa": "02736129",
+      "denominacion": "YOGUR NATURAL ENDULZADO CON COPOS DE MAIZ AZUCARADOS PARA MEZCLAR",
+      "nombre_fantasia": "",
+      "marca": "YATASTO",
+      "titular": "LACTEOS YATASTO SA",
+      "estado": "Vigente",
+      "url_ficha": "https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?2a02736129"
+    },
+    {
+      "jurisdiccion": "BUENOS AIRES",
+      "rnpa": "02737310",
+      "denominacion": "YOGUR NATURAL ENDULZADO - LIBRE DE GLUTEN",
+      "nombre_fantasia": "",
+      "marca": "DIA",
+      "titular": "LACTEOS YATASTO SA",
+      "estado": "Vigente",
+      "url_ficha": "https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?2a02737310"
+    },
+    {
+      "jurisdiccion": "BUENOS AIRES",
+      "rnpa": "02741591",
+      "denominacion": "SALSA A BASE DE YOGUR NATURAL Y GARBANZOS PARA USO EN LOCAL GASTRONOMICO",
+      "nombre_fantasia": "SALSA DE YOGUR",
+      "marca": "SHAMI",
+      "titular": "ROUMIEH HERMANOS S.A.",
+      "estado": "Vigente",
+      "url_ficha": "https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?2a02741591"
+    },
+    {
+      "jurisdiccion": "BUENOS AIRES",
+      "rnpa": "02741593",
+      "denominacion": "PRODUCTO A BASE DE CARNE VACUNA MACERADA CON YOGUR NATURAL, FRUTAS Y ESPECIAS, CRUDO, PARA USO EN LOCAL GASTRONOMICO",
+      "nombre_fantasia": "SHAWARMA",
+      "marca": "SHAMI",
+      "titular": "ROUMIEH HERMANOS S.A.",
+      "estado": "Vigente",
+      "url_ficha": "https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?2a02741593"
+    },
+    {
+      "jurisdiccion": "BUENOS AIRES",
+      "rnpa": "02745049",
+      "denominacion": "YOGUR NATURAL ENTERO ENDULZADO LIBRE DE GLUTEN",
+      "nombre_fantasia": "YOGUR  NATURAL ENTERO ENDULZADO",
+      "marca": "LA CHOZA",
+      "titular": "LA CHOZA COOPERATIVA DE TRABAJO LIMITADA",
+      "estado": "Vigente",
+      "url_ficha": "https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?2a02745049"
+    },
+    {
+      "jurisdiccion": "BUENOS AIRES",
+      "rnpa": "02745840",
+      "denominacion": "YOGUR NATURAL ESTILO GRIEGO LIBRE DE GLUTEN",
+      "nombre_fantasia": "YOGUR NATURAL",
+      "marca": "YATASTO",
+      "titular": "LACTEOS YATASTO SA",
+      "estado": "Vigente",
+      "url_ficha": "https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?2a02745840"
+    },
+    {
+      "jurisdiccion": "BUENOS AIRES",
+      "rnpa": "02746383",
+      "denominacion": "BARRA DE CEREALES CON FRUTILLA Y BAÑO DE REPOSTERIA FANTASIA YOGUR NATURAL",
+      "nombre_fantasia": "",
+      "marca": "FRUTTY BY CACHAMAI",
+      "titular": "CACHAY S.A.",
+      "estado": "Vigente",
+      "url_ficha": "https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?2a02746383"
+    },
+    {
+      "jurisdiccion": "BUENOS AIRES",
+      "rnpa": "02763358",
+      "denominacion": "HELADO SABOR YOGUR NATURAL",
+      "nombre_fantasia": "LA CHIARA",
+      "marca": "FIORITI-GARABAN SRL",
+      "titular": "FIORITI GARABAN S R L",
+      "estado": "Vigente",
+      "url_ficha": "https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?2a02763358"
+    },
+    {
+      "jurisdiccion": "TUCUMAN",
+      "rnpa": "23-062050",
+      "denominacion": "YOGUR NATURAL PARCIALMENTE DESCREMADO",
+      "nombre_fantasia": "YOGUR GRIEGO SABOR NATURAL",
+      "marca": "GREETHA",
+      "titular": null,
+      "estado": "Vigente",
+      "titular_presence": "present_omitted_person_name",
+      "url_ficha": "https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?15a2V5X3Rva2Vuem1kbHgzNTI3MDAwNGtleV90b2tlbg=="
+    },
+    {
+      "jurisdiccion": "TUCUMAN",
+      "rnpa": "23-062011",
+      "denominacion": "YOGUR NATURAL CON CREMA SIN LACTOSA LIBRE DE GLUTEN",
+      "nombre_fantasia": "YOGUR GRIEGO DESLACTOSADO",
+      "marca": "CERROS TUCUMANOS",
+      "titular": "INDUSTRIAS LACTEAS S.R.L.",
+      "estado": "Vigente",
+      "url_ficha": "https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?15a2V5X3Rva2Vuem1kY2QyMDE1NDI4OGtleV90b2tlbg=="
+    },
+    {
+      "jurisdiccion": "TUCUMAN",
+      "rnpa": "23-061998",
+      "denominacion": "YOGUR NATURAL CON CREMA LIBRE DE GLUTEN",
+      "nombre_fantasia": "YOGUR TIPO GRIEGO SABOR NATURAL",
+      "marca": "OCTAVIANO",
+      "titular": "FOOD & HEALTH S.A.S.",
+      "estado": "Vigente",
+      "url_ficha": "https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?15a2V5X3Rva2Vuem1heGEyNTE5Mjg2MGtleV90b2tlbg=="
+    },
+    {
+      "jurisdiccion": "TUCUMAN",
+      "rnpa": "23-061997",
+      "denominacion": "YOGUR NATURAL CON CREMA",
+      "nombre_fantasia": "YOGUR GRIEGO SABOR NATURAL",
+      "marca": "GREETHA",
+      "titular": null,
+      "estado": "Vigente",
+      "titular_presence": "present_omitted_person_name",
+      "url_ficha": "https://inal.sifega.anmat.gob.ar/RegistroRNPA.html?15a2V5X3Rva2Vuem1kY3IxNjc5NTI0MGtleV90b2tlbg=="
+    }
+  ]
+}

@@ -1,0 +1,458 @@
+"use strict";
+
+const catalog = window.QUE_COMEMOS;
+const nutrients = {
+  proteinas_g: ["Proteínas", "g"],
+  azucares_totales_g: ["Azúcares totales", "g"],
+  azucares_anadidos_g: ["Azúcares añadidos", "g"],
+  sodio_mg: ["Sodio", "mg"],
+  grasas_saturadas_g: ["Grasas saturadas", "g"],
+  grasas_totales_g: ["Grasas totales", "g"],
+  grasas_trans_g: ["Grasas trans", "g"],
+  energia_kcal: ["Energía", "kcal"],
+  carbohidratos_g: ["Carbohidratos", "g"],
+  fibra_g: ["Fibra", "g"],
+};
+const presets = {
+  sugars: "azucares_totales_g",
+  sodium: "sodio_mg",
+  fat: "grasas_saturadas_g",
+};
+const bases = { "100g": "Por 100 g", porcion: "Por porción", envase: "Por envase" };
+const format = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 });
+const element = (id) => document.getElementById(id);
+const xNutrient = element("x-nutrient");
+const yNutrient = element("y-nutrient");
+const xDirection = element("x-direction");
+const yDirection = element("y-direction");
+const colorNutrient = element("color-nutrient");
+const sizeNutrient = element("size-nutrient");
+const base = element("base");
+const graph = element("graph");
+const insight = element("insight");
+const table = element("nutrition-table");
+const list = element("products");
+const status = element("chart-status");
+let plotObserver;
+let tooltipOwner;
+let tooltipPinned = false;
+let tooltipTimer;
+const tooltip = tag("div", undefined, "chart-tooltip");
+tooltip.id = "point-tooltip";
+tooltip.role = "tooltip";
+tooltip.hidden = true;
+document.body.append(tooltip);
+
+function hideTooltip() {
+  clearTimeout(tooltipTimer);
+  tooltip.hidden = true;
+  tooltipOwner?.removeAttribute("aria-describedby");
+  tooltipOwner = null;
+  tooltipPinned = false;
+}
+
+function showTooltip(button, product, keys) {
+  clearTimeout(tooltipTimer);
+  tooltipOwner?.removeAttribute("aria-describedby");
+  tooltipOwner = button;
+  tooltip.replaceChildren(tag("strong", product.marca), tag("p", bases[base.value]));
+  const details = tag("dl");
+  for (const key of keys) {
+    const amount = value(product, key);
+    details.append(tag("dt", nutrients[key][0]), tag("dd", amount === null ? "Sin dato" : `${display(amount)} ${nutrients[key][1]}`));
+  }
+  tooltip.append(details);
+  tooltip.hidden = false;
+  button.setAttribute("aria-describedby", tooltip.id);
+  const anchor = button.getBoundingClientRect();
+  const box = tooltip.getBoundingClientRect();
+  tooltip.style.left = `${Math.max(8, Math.min(innerWidth - box.width - 8, anchor.left + anchor.width / 2 - box.width / 2))}px`;
+  const top = anchor.top - box.height - 10;
+  tooltip.style.top = `${Math.max(8, Math.min(innerHeight - box.height - 8, top >= 8 ? top : anchor.bottom + 10))}px`;
+}
+
+tooltip.addEventListener("pointerenter", () => clearTimeout(tooltipTimer));
+tooltip.addEventListener("pointerleave", () => { if (!tooltipPinned) hideTooltip(); });
+document.addEventListener("keydown", (event) => { if (event.key === "Escape") hideTooltip(); });
+document.addEventListener("pointerdown", (event) => {
+  if (!tooltip.contains(event.target) && !event.target.closest(".plot-point")) hideTooltip();
+});
+window.addEventListener("scroll", hideTooltip, true);
+window.addEventListener("resize", hideTooltip);
+
+function tag(name, text, className) {
+  const node = document.createElement(name);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function addLink(parent, label, url) {
+  const link = tag("a", label);
+  link.href = url;
+  parent.append(" ", link, ".");
+}
+
+function value(product, nutrient) {
+  const original = product.por_porcion[nutrient];
+  if (original == null || product.porcion_g == null) return null;
+  if (base.value === "envase" && product.envase_g == null) return null;
+  const grams = base.value === "envase" ? product.envase_g : 100;
+  const declared = Number(original.replace(",", "."));
+  return base.value === "porcion" ? declared : declared * grams / product.porcion_g;
+}
+
+function display(number) {
+  return number == null ? "—" : format.format(number);
+}
+
+function measure(key) {
+  const [name, unit] = nutrients[key];
+  return `${name} (${unit})`;
+}
+
+function selectedProducts() {
+  const selected = new Set(Array.from(list.querySelectorAll("input:checked"), (input) => input.value));
+  return catalog.productos.filter((product) => selected.has(product.id));
+}
+
+function pointChoices(points, xPref, yPref) {
+  const preference = (number, direction) => direction === "more" ? number : -number;
+  return points.filter((point) => !points.some((other) => {
+    const dx = preference(other.x, xPref) - preference(point.x, xPref);
+    const dy = preference(other.y, yPref) - preference(point.y, yPref);
+    return dx >= -1e-9 && dy >= -1e-9 && (dx > 1e-9 || dy > 1e-9);
+  }));
+}
+
+function scale(values) {
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const extent = max - min || Math.max(max * 0.2, 1);
+  const guess = extent / 3;
+  const power = 10 ** Math.floor(Math.log10(guess));
+  const step = ([1, 2, 2.5, 5, 10].find((multiplier) => multiplier >= guess / power) ?? 10) * power;
+  const start = Math.max(0, Math.floor((min - extent * 0.12) / step) * step);
+  const end = Math.ceil((max + extent * 0.12) / step) * step;
+  const ticks = Array.from({ length: Math.round((end - start) / step) + 1 }, (_, i) => start + i * step);
+  return { position: (number) => 100 * (number - start) / (end - start), ticks };
+}
+
+function tick(plot, position, text, axis) {
+  const horizontal = axis === "x";
+  const grid = tag("div", undefined, `grid-line ${horizontal ? "vertical" : "horizontal"}`);
+  const label = tag("span", text, `ticks tick-${axis}`);
+  const prop = horizontal ? "left" : "top";
+  grid.style[prop] = label.style[prop] = `${position}%`;
+  plot.append(grid, label);
+}
+
+function showMissing(missing) {
+  if (missing.length) {
+    insight.append(tag("p", `Datos incompletos para este gráfico: ${missing.map((p) => p.marca).join(", ")}.`));
+  }
+}
+
+function encoding(key, points) {
+  const amounts = key ? points.map(({ product }) => value(product, key)).filter((amount) => amount !== null) : [];
+  const min = amounts.length ? Math.min(...amounts) : 0;
+  const max = amounts.length ? Math.max(...amounts) : 0;
+  return {
+    min, max, available: amounts.length > 0,
+    color: (amount) => amount === null ? "transparent" : `hsl(90 30% ${max === min ? 38 : 68 - 43 * (amount - min) / (max - min)}%)`,
+    diameter: (amount) => amount === null ? 22 : 2 * Math.sqrt(49 + (max ? amount / max : 0) * 312),
+  };
+}
+
+function placeLabels(plot, points) {
+  const width = plot.clientWidth;
+  const height = plot.clientHeight;
+  if (!width) return;
+  const occupied = [];
+  const markers = points.map((point) => ({
+    x: point.px * width / 100, y: point.py * height / 100, radius: point.diameter / 2 + 3,
+  }));
+  for (const [index, point] of points.entries()) {
+    const { x, y, radius } = markers[index];
+    const label = point.label;
+    const w = label.offsetWidth;
+    const h = label.offsetHeight;
+    const gap = radius + 5;
+    const offsets = [
+      [gap, -h / 2], [-w / 2, -gap - h], [-w - gap, -h / 2], [-w / 2, gap],
+      [gap, -gap - h], [-w - gap, gap], [gap, gap], [-w - gap, -gap - h],
+      [-w / 2, -gap - h - 28], [-w / 2, gap + 28],
+    ];
+    let best;
+    for (const [dx, dy] of offsets) {
+      const left = Math.max(3, Math.min(width - w - 3, x + dx));
+      const top = Math.max(3, Math.min(height - h - 3, y + dy));
+      const box = { left, top, right: left + w, bottom: top + h };
+      let penalty = Math.hypot(left + w / 2 - x, top + h / 2 - y);
+      for (const other of occupied) {
+        penalty += 100 * Math.max(0, Math.min(box.right + 3, other.right) - Math.max(box.left - 3, other.left))
+          * Math.max(0, Math.min(box.bottom + 3, other.bottom) - Math.max(box.top - 3, other.top));
+      }
+      for (const marker of markers) {
+        const nearestX = Math.max(box.left, Math.min(box.right, marker.x));
+        const nearestY = Math.max(box.top, Math.min(box.bottom, marker.y));
+        if (Math.hypot(nearestX - marker.x, nearestY - marker.y) < marker.radius) penalty += 10000;
+      }
+      if (!best || penalty < best.penalty) best = { ...box, penalty };
+    }
+    occupied.push(best);
+    label.style.left = `${best.left}px`;
+    label.style.top = `${best.top}px`;
+    const endX = Math.max(best.left, Math.min(best.right, x));
+    const endY = Math.max(best.top, Math.min(best.bottom, y));
+    point.line.style.left = `${x}px`;
+    point.line.style.top = `${y}px`;
+    point.line.style.width = `${Math.hypot(endX - x, endY - y)}px`;
+    point.line.style.transform = `rotate(${Math.atan2(endY - y, endX - x)}rad)`;
+  }
+}
+
+function renderScatter(products) {
+  const points = products.map((product) => ({
+    product, x: value(product, xNutrient.value), y: value(product, yNutrient.value),
+  }));
+  const known = points.filter(({ x, y }) => x !== null && y !== null);
+  const missing = points.filter((point) => !known.includes(point)).map(({ product }) => product);
+  const xTitle = measure(xNutrient.value);
+  const yTitle = measure(yNutrient.value);
+  if (!known.length) {
+    graph.append(tag("p", "No hay yogures con datos para ambos ejes. Probá otros nutrientes.", "empty"));
+    showMissing(missing);
+    return;
+  }
+
+  graph.append(tag("p", `↕ ${yTitle} · ↔ ${xTitle} · ${bases[base.value].toLowerCase()}`, "plot-title"));
+  const plot = tag("div", undefined, "plot");
+  plot.setAttribute("role", "group");
+  plot.setAttribute("aria-label", `Gráfico de dispersión. Eje horizontal ${xTitle}. Eje vertical ${yTitle}.`);
+  const xScale = scale(known.map(({ x }) => x));
+  const yScale = scale(known.map(({ y }) => y));
+  xScale.ticks.forEach((number) => tick(plot, xScale.position(number), display(number), "x"));
+  yScale.ticks.forEach((number) => tick(plot, 100 - yScale.position(number), display(number), "y"));
+  const choices = known.length >= 2 ? pointChoices(known, xDirection.value, yDirection.value) : [];
+  const colorScale = encoding(colorNutrient.value, known);
+  const sizeScale = encoding(sizeNutrient.value, known);
+  const keys = [...new Set([xNutrient.value, yNutrient.value, colorNutrient.value, sizeNutrient.value].filter(Boolean))];
+  for (const point of known) {
+    const colorValue = colorNutrient.value ? value(point.product, colorNutrient.value) : null;
+    const sizeValue = sizeNutrient.value ? value(point.product, sizeNutrient.value) : null;
+    point.diameter = sizeNutrient.value ? sizeScale.diameter(sizeValue) : 22;
+    point.px = xScale.position(point.x);
+    point.py = 100 - yScale.position(point.y);
+    const button = tag("button", undefined, choices.includes(point) ? "plot-point fit" : "plot-point");
+    button.type = "button";
+    button.style.left = `${point.px}%`;
+    button.style.top = `${point.py}%`;
+    const circle = tag("span", undefined, "point-circle");
+    circle.style.width = circle.style.height = `${point.diameter}px`;
+    if (colorNutrient.value) circle.style.background = colorScale.color(colorValue);
+    if ((colorNutrient.value && colorValue === null) || (sizeNutrient.value && sizeValue === null)) circle.classList.add("missing");
+    button.append(circle);
+    button.setAttribute("aria-label", `${point.product.marca}. ${keys.map((key) => `${nutrients[key][0]} ${display(value(point.product, key))} ${nutrients[key][1]}`).join(". ")}`);
+    point.label = tag("button", point.product.marca, "point-label");
+    point.label.type = "button";
+    point.label.tabIndex = -1;
+    point.label.setAttribute("aria-hidden", "true");
+    point.line = tag("span", undefined, "point-line");
+    point.line.setAttribute("aria-hidden", "true");
+    for (const target of [button, point.label]) {
+      target.addEventListener("pointerenter", () => { if (!tooltipPinned) showTooltip(button, point.product, keys); });
+      target.addEventListener("pointerleave", () => {
+        if (!tooltipPinned) tooltipTimer = setTimeout(hideTooltip, 140);
+      });
+      target.addEventListener("click", () => {
+        if (tooltipOwner === button && tooltipPinned) return hideTooltip();
+        showTooltip(button, point.product, keys);
+        tooltipPinned = true;
+      });
+    }
+    button.addEventListener("focus", () => { tooltipPinned = false; showTooltip(button, point.product, keys); });
+    button.addEventListener("blur", hideTooltip);
+    plot.append(point.line, button, point.label);
+  }
+  graph.append(plot);
+  const legends = tag("div", undefined, "encoding-legends");
+  for (const [key, type, mapping] of [[colorNutrient.value, "Color", colorScale], [sizeNutrient.value, "Tamaño", sizeScale]]) {
+    if (!key) continue;
+    const legend = tag("div", undefined, "encoding-legend");
+    legend.append(tag("strong", `${type} · ${measure(key)}`));
+    if (mapping.available) {
+      const samples = tag("div", undefined, "encoding-samples");
+      for (const amount of [...new Set([mapping.min, mapping.max])]) {
+        const sample = tag("span", undefined, "encoding-sample");
+        const swatch = tag("i", undefined, "point-circle");
+        swatch.style.width = swatch.style.height = `${type === "Tamaño" ? mapping.diameter(amount) : 18}px`;
+        if (type === "Color") swatch.style.background = mapping.color(amount);
+        sample.append(swatch, tag("span", display(amount)));
+        samples.append(sample);
+      }
+      legend.append(samples);
+    } else {
+      legend.append(tag("span", "Sin datos en los productos seleccionados."));
+    }
+    legends.append(legend);
+  }
+  graph.append(legends, tag("p", "Pasá el cursor, tocá un punto o usá Tab para ver sus valores. El contorno doble identifica los destacados por los dos ejes.", "chart-help"));
+  const encodingMissing = known.filter(({ product }) => [colorNutrient.value, sizeNutrient.value].some((key) => key && value(product, key) === null));
+  if (encodingMissing.length) graph.append(tag("p", `Círculo punteado: falta un dato de color o tamaño en ${encodingMissing.map(({ product }) => product.marca).join(", ")}.`, "chart-help"));
+  plotObserver = new ResizeObserver(() => placeLabels(plot, known));
+  plotObserver.observe(plot);
+  if (choices.length) {
+    const names = choices.map(({ product }) => product.marca).join(", ");
+    const line = tag("p");
+    line.append(tag("strong", "Destacados para tus prioridades"), ` · ${names}.`);
+    insight.append(line, tag("p", "Para cada destacado, las demás opciones con datos igualan ambos valores o ceden en al menos una de tus prioridades."));
+  }
+  showMissing(missing);
+}
+
+function renderBars(products) {
+  const values = products.map((product) => ({ product, amount: value(product, xNutrient.value) }));
+  const known = values.filter(({ amount }) => amount !== null).map(({ amount }) => amount);
+  const max = Math.max(0, ...known);
+  const best = xDirection.value === "more" ? max : Math.min(...known);
+  const [, unit] = nutrients[xNutrient.value];
+  graph.append(tag("p", `${measure(xNutrient.value)} · ${bases[base.value].toLowerCase()}`, "plot-title"));
+  const bars = tag("div", undefined, "bars");
+  for (const { product, amount } of values) {
+    const row = tag("div", undefined, "bar-row");
+    const track = tag("span", undefined, "bar-track");
+    track.setAttribute("aria-hidden", "true");
+    if (amount !== null) {
+      const fit = Math.abs(amount - best) < 1e-9;
+      const fill = tag("span", undefined, fit ? "bar-fill fit" : "bar-fill");
+      fill.style.width = `${max ? 100 * amount / max : 0}%`;
+      track.append(fill);
+    }
+    row.append(tag("span", product.marca), track, tag("span", amount === null ? "—" : `${display(amount)} ${unit}`, "bar-value"));
+    bars.append(row);
+  }
+  graph.append(bars);
+  if (known.length >= 2) {
+    const names = values.filter(({ amount }) => amount !== null && Math.abs(amount - best) < 1e-9)
+      .map(({ product }) => product.marca);
+    const label = xDirection.value === "more" ? "Mayor valor" : "Menor valor";
+    insight.append(tag("p", `${label} entre los yogures con datos · ${names.join(", ")}.`));
+  }
+  showMissing(values.filter(({ amount }) => amount === null).map(({ product }) => product));
+}
+
+function renderTable(products, axes) {
+  element("table-base").textContent = bases[base.value];
+  const head = tag("thead");
+  const headers = tag("tr");
+  for (const name of ["Nutriente", ...products.map((product) => product.marca)]) {
+    const header = tag("th", name);
+    header.scope = "col";
+    headers.append(header);
+  }
+  head.append(headers);
+  const body = tag("tbody");
+  for (const key of Object.keys(nutrients)) {
+    const row = tag("tr", undefined, axes.includes(key) ? "axis-row" : undefined);
+    const header = tag("th", measure(key));
+    header.scope = "row";
+    row.append(header);
+    for (const product of products) row.append(tag("td", display(value(product, key))));
+    body.append(row);
+  }
+  table.replaceChildren(head, body);
+}
+
+function render() {
+  hideTooltip();
+  plotObserver?.disconnect();
+  const products = selectedProducts();
+  const scatter = document.querySelector('input[name="mode"]:checked').value === "scatter";
+  element("selection-count").textContent = `${products.length} de ${catalog.productos.length}`;
+  element("select-all").disabled = products.length === catalog.productos.length;
+  element("presets").hidden = !scatter;
+  element("y-axis").hidden = !scatter;
+  element("encoding-controls").hidden = !scatter;
+  element("x-label").textContent = scatter ? "Eje horizontal" : "Nutriente";
+  for (const option of xNutrient.options) option.disabled = scatter && option.value === yNutrient.value;
+  for (const option of yNutrient.options) option.disabled = option.value === xNutrient.value;
+  for (const button of element("presets").querySelectorAll("button")) {
+    const active = xNutrient.value === presets[button.dataset.preset] && yNutrient.value === "proteinas_g"
+      && xDirection.value === "less" && yDirection.value === "more";
+    button.setAttribute("aria-pressed", String(active));
+  }
+
+  graph.replaceChildren();
+  insight.replaceChildren();
+  if (products.length < 2) {
+    graph.append(tag("p", "Elegí al menos dos yogures para comparar.", "empty"));
+  } else if (scatter) {
+    renderScatter(products);
+  } else {
+    renderBars(products);
+  }
+  table.closest(".data-panel").hidden = products.length < 2;
+  renderTable(products, scatter ? [xNutrient.value, yNutrient.value] : [xNutrient.value]);
+  const notes = Array.from(insight.querySelectorAll("p"), (note) => note.textContent).join(" ");
+  status.textContent = products.length < 2 ? "Elegí al menos dos yogures." :
+    `${products.length} yogures. ${bases[base.value]}. ${notes}`;
+}
+
+for (const product of catalog.productos) {
+  const card = tag("label", undefined, "product");
+  const input = tag("input");
+  input.type = "checkbox";
+  input.value = product.id;
+  input.checked = true;
+  const details = tag("span");
+  const pack = product.envase_g == null ? "" : ` · ${product.envase_g} g`;
+  details.append(tag("b", product.marca), tag("small", product.variante + pack));
+  card.append(input, details);
+  list.append(card);
+
+  const source = tag("div");
+  const body = tag("p", product.nota);
+  addLink(body, product.fuente.tipo, product.fuente.url);
+  if (product.identidad_url) addLink(body, "Ficha comercial", product.identidad_url);
+  const conflict = product.observacion_en_conflicto;
+  if (conflict) {
+    body.append(" ", conflict.nota);
+    addLink(body, conflict.fuente, conflict.url);
+  }
+  source.append(tag("strong", product.marca + pack), body);
+  element("source-list").append(source);
+}
+element("source-list").append(tag("p", `Fuentes consultadas el ${catalog.consultado_el}. Los valores se calculan desde la porción declarada.`));
+
+for (const select of [xNutrient, yNutrient, colorNutrient, sizeNutrient]) {
+  for (const key of Object.keys(nutrients)) select.add(new Option(measure(key), key));
+}
+xNutrient.value = presets.sugars;
+yNutrient.value = "proteinas_g";
+
+element("select-all").addEventListener("click", () => {
+  for (const input of list.querySelectorAll("input")) input.checked = true;
+  render();
+  list.querySelector("input").focus();
+});
+element("presets").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-preset]");
+  if (!button) return;
+  xNutrient.value = presets[button.dataset.preset];
+  yNutrient.value = "proteinas_g";
+  xDirection.value = "less";
+  yDirection.value = "more";
+  render();
+});
+document.querySelector('a[href="#fuentes"]').addEventListener("click", () => {
+  element("fuentes").open = true;
+});
+document.addEventListener("change", (event) => {
+  if (!event.target.matches("select, input")) return;
+  if (event.target.name === "mode" && event.target.value === "scatter" && xNutrient.value === yNutrient.value) {
+    yNutrient.value = xNutrient.value === "proteinas_g" ? "sodio_mg" : "proteinas_g";
+  }
+  render();
+});
+render();

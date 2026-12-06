@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compará cinco yogures de sabor natural por los nutrientes que te importan.">
+  <title>Comparador de yogures · Qué comemos</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="catalogo.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <span class="wordmark"><span class="brand-mark" aria-hidden="true"></span>Qué comemos</span>
+      <a href="#fuentes">Fuentes de datos <span aria-hidden="true">↘</span></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Comparador de <em>yogures</em></h1>
+      <p>Elegí yogures de sabor natural y compará los nutrientes que te importan.</p>
+    </div>
+
+    <div class="workspace">
+      <aside class="products panel" aria-labelledby="products-title">
+        <div class="section-head">
+          <h2 id="products-title">Yogures</h2>
+          <span class="selection-count" id="selection-count"></span>
+        </div>
+        <div id="products" class="product-list"></div>
+        <button class="text-button" type="button" id="select-all">Seleccionar todos</button>
+      </aside>
+
+      <div class="results">
+        <section class="panel comparison" aria-labelledby="comparison-title">
+          <div class="section-head comparison-head">
+            <h2 id="comparison-title">Comparación</h2>
+            <label class="base-label" for="base">Mostrar
+              <select id="base">
+                <option value="100g">Por 100 g</option>
+                <option value="porcion">Por porción</option>
+                <option value="envase">Por envase</option>
+              </select>
+            </label>
+          </div>
+          <fieldset class="switch" aria-label="Tipo de gráfico">
+            <label><input type="radio" name="mode" value="scatter" checked> Dos nutrientes</label>
+            <label><input type="radio" name="mode" value="bars"> Un nutriente</label>
+          </fieldset>
+          <div class="chart-controls">
+            <div id="presets" class="presets" aria-label="Ejemplos de comparación">
+              <button type="button" data-preset="sugars">Proteína y azúcares</button>
+              <button type="button" data-preset="sodium">Proteína y sodio</button>
+              <button type="button" data-preset="fat">Proteína y grasas saturadas</button>
+            </div>
+            <div class="axis-controls">
+              <div class="axis">
+                <label id="x-label" for="x-nutrient">Eje horizontal</label>
+                <div class="axis-inputs">
+                  <select id="x-nutrient"></select>
+                  <select id="x-direction" aria-label="Preferencia para el eje horizontal">
+                    <option value="less">Menos</option><option value="more">Más</option>
+                  </select>
+                </div>
+              </div>
+              <div class="axis" id="y-axis">
+                <label for="y-nutrient">Eje vertical</label>
+                <div class="axis-inputs">
+                  <select id="y-nutrient"></select>
+                  <select id="y-direction" aria-label="Preferencia para el eje vertical">
+                    <option value="more">Más</option><option value="less">Menos</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="encoding-controls" id="encoding-controls">
+              <div><label for="color-nutrient">Color del punto</label><select id="color-nutrient"><option value="">Sin variable</option></select></div>
+              <div><label for="size-nutrient">Tamaño del punto</label><select id="size-nutrient"><option value="">Sin variable</option></select></div>
+            </div>
+          </div>
+          <div id="graph" class="graph"></div>
+          <div id="insight" class="insight"></div>
+          <p id="chart-status" class="sr-only" role="status"></p>
+          <noscript><p>Activá JavaScript para usar el comparador.</p></noscript>
+        </section>
+
+        <section class="panel data-panel" aria-labelledby="data-title">
+          <div class="section-head"><h2 id="data-title">Tabla nutricional</h2><span id="table-base" class="muted"></span></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla nutricional desplazable">
+            <table id="nutrition-table"></table>
+          </div>
+          <p class="muted table-note">— Dato sin confirmar o ausente de la fuente. El 0 conserva el valor informado.</p>
+        </section>
+
+        <details class="panel sources" id="fuentes">
+          <summary>Fuentes y presentaciones</summary>
+          <div id="source-list" class="source-list"></div>
+        </details>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

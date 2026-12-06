@@ -1,0 +1,61 @@
+{
+  "reviewed_on_local_date": "2026-11-10",
+  "source": "Fotografías públicas adjuntas a fichas de Open Food Facts",
+  "observations": [
+    {
+      "off_gtin": "7791337006348",
+      "photo_url": "https://images.openfoodfacts.org/images/products/779/133/700/6348/nutrition_es.12.full.jpg",
+      "photo_sha256": "1f7897de45a4d191bc5a84daa731ce251de7292c3221f25a2dec78afb9c16bf3",
+      "rnpa_printed": "02-726720",
+      "rne_printed": "02-030.090",
+      "company_printed": "Danone Argentina S.A.",
+      "sifega_rnpa": "02726720",
+      "sifega_rne": "02030090",
+      "match_method": "OFF-linked label with explicit RNPA and RNE confirmed in SIFeGA, 300 g presentation consistent with SEPA",
+      "review_status": "documented_by_associated_label",
+      "gtin_visible_in_same_photo": false,
+      "serving_text": "Porción 200 g (1 vaso)",
+      "nutrients_raw": {
+        "energy_kcal": "190 kcal",
+        "carbohydrates_g": "24 g",
+        "sugars_g": "22,4 g",
+        "added_sugars_g": "11,7 g",
+        "protein_g": "15 g",
+        "fat_g": "3,8 g",
+        "saturated_fat_g": "2,1 g",
+        "trans_fat_g": "0 g",
+        "fiber_g": "0 g",
+        "sodium_mg": "180 mg"
+      }
+    },
+    {
+      "off_gtin": "7793913013993",
+      "photo_url": "https://images.openfoodfacts.org/images/products/779/391/301/3993/nutrition_en.28.full.jpg",
+      "photo_sha256": "c1d5b4258885c0c8d76176be8e760806a8be46cb381c524be862d917538198d9",
+      "serving_text": "Porción: 140g (1 pote = 1/2 vaso).",
+      "nutrients_raw": {"sodium_mg": "116 mg", "sugars_g": "10 g", "added_sugars_g": "0 g"},
+      "front_url": "https://images.openfoodfacts.org/images/products/779/391/301/3993/front_en.43.full.jpg",
+      "front_sha256": "183440196f295b09ff1c91fd49403dafd143ca6f287925ea64bea4467880ca78",
+      "front_net_text": "Cont. Neto 280g",
+      "review_status": "conflicting_evidence",
+      "reason": "OFF registra sodio cero. La tabla fotografiada declara 116 mg y equipara la porción de 140 g con un pote. El frente asociado muestra 280 g. Se desconoce si las imágenes corresponden a la misma presentación o versión."
+    },
+    {
+      "off_gtin": "7793913013986",
+      "photo_url": "https://images.openfoodfacts.org/images/products/779/391/301/3986/front_en.15.full.jpg",
+      "photo_sha256": "3586e0c4ca007cb20fb55837e53eac025b434ba1e453ea85f536bfb3d47a30d4",
+      "front_net_text": "Cont. Neto 280g",
+      "observed_seals_raw": ["EXCESO EN AZÚCARES", "EXCESO EN GRASAS SATURADAS"],
+      "review_status": "observed_on_associated_front"
+    },
+    {
+      "off_gtin": "7798335288271",
+      "photo_url": "https://images.openfoodfacts.org/images/products/779/833/528/8271/nutrition_es.15.full.jpg",
+      "photo_sha256": "ca52e57e5f09daf3b5b19f8a73f23fbbd86559e7bfa19dfe6bc6a7f3a417d9fd",
+      "serving_text": "Porción: 200 g (1 pote)",
+      "nutrients_raw": {"trans_fat_g": "0 g", "fiber_g": "0 g"},
+      "review_status": "observed_on_associated_table",
+      "reason": "Trans y fibra se leen como cero en la foto y faltan en los campos nutricionales de OFF."
+    }
+  ]
+}

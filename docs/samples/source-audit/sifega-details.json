@@ -1,0 +1,85 @@
+{
+  "source": "ANMAT / SIFeGA",
+  "projection": "Transcripción de los campos seleccionados de las fichas. Se omitieron domicilios y otros campos ajenos al piloto.",
+  "records": [
+    {
+      "rnpa": "02727971",
+      "url": "https://inal.sifega.anmat.gob.ar/consultaProducto/index.php?2a02727971",
+      "retrieved_at_utc": "2026-11-11T00:51:59Z",
+      "raw_html_sha256": "44747170c0f0ef024b84b5d2b5fd45064bf904ff4cc049bd4bbbabf737e5f11e",
+      "empresa_titular": "Lácteos Don Victorino SRL",
+      "cuit_empresa_titular": "30-71025694-9",
+      "establecimiento_titular": {"rne": "02030034", "razon_social": "Lacteos Don Victorino SRL"},
+      "vencimiento": "14/09/2028",
+      "rubro": "Alimentos Lácteos",
+      "categoria": "Derivados Lácteos",
+      "marca": "La Casiana",
+      "denominacion": "yogur natural entero firme endulzado. Libre de gluten",
+      "unidad_consumo": {"tipo": "Pote (primario)", "material": "poliestireno", "contenido_neto": "170g"}
+    },
+    {
+      "rnpa": "02735538",
+      "url": "https://inal.sifega.anmat.gob.ar/consultaProducto/index.php?2a02735538",
+      "retrieved_at_utc": "2026-11-11T00:52:06Z",
+      "raw_html_sha256": "6fbf2826443112e9759e167a8e99f9387d6eb4307d2057e7317948bc582c744f",
+      "empresa_titular": "ALIMENTOS ORIGINALES S.R.L",
+      "cuit_empresa_titular": "30-71611918-8",
+      "establecimiento_titular": {"rne": "02041823", "razon_social": "Kay"},
+      "vencimiento": "17/07/2029",
+      "rubro": "Alimentos Lácteos",
+      "categoria": "Leches fermentadas",
+      "marca": "Zoi",
+      "denominacion": "Yogur natural parcialmente descremado. Libre de gluten.",
+      "unidad_consumo": {"tipo": "Pote", "material": "Vidrio", "contenido_neto": "750"}
+    },
+    {
+      "rnpa": "02737310",
+      "url": "https://inal.sifega.anmat.gob.ar/consultaProducto/index.php?2a02737310",
+      "retrieved_at_utc": "2026-11-11T00:52:12Z",
+      "raw_html_sha256": "9353ccb467b5a91d4b2a6242794ccd9bdd277454180cb15fb2d9ef496db04226",
+      "empresa_titular": "LACTEOS YATASTO SA",
+      "cuit_empresa_titular": "30-71478666-7",
+      "establecimiento_titular": {"rne": "02042392", "razon_social": "LACTEOS YATASTO S.A."},
+      "vencimiento": "02/09/2029",
+      "rubro": "Alimentos Lácteos",
+      "categoria": "Leches fermentadas",
+      "marca": "DIA",
+      "denominacion": "YOGUR NATURAL ENDULZADO - LIBRE DE GLUTEN",
+      "unidad_consumo": {"tipo": "POTE PLASTICO", "material": "POLIESTIRENO", "contenido_neto": "125g - 300g - 490g"}
+    },
+    {
+      "rnpa": "02726720",
+      "url": "https://inal.sifega.anmat.gob.ar/consultaProducto/index.php?2a02726720",
+      "retrieved_at_utc": "2026-11-11T00:57:09Z",
+      "raw_html_sha256": "47cdc08ff90e1b6560e7a7776ec643b40c52e84db12351b69227d8207bd4062a",
+      "search_evidence": {
+        "retrieved_at_utc": "2026-11-11T00:56:37Z",
+        "endpoint": "https://inal.sifega.anmat.gob.ar/consultadealimentos/index.server.php",
+        "query": {"tipo-busqueda": "registros", "rnpa": "02726720", "codigo": "2"},
+        "raw_xml_sha256": "a1bc3e2390bc887f84745b10f84b04764da7fe3491f058c306c0d258ec7749fe",
+        "estado": "Vigente"
+      },
+      "empresa_titular": "DANONE ARGENTINA SA",
+      "cuit_empresa_titular": "30-50111624-2",
+      "establecimiento_titular": {"rne": "02030090", "razon_social": "DANONE ARGENTINA SA"},
+      "vencimiento": "13/07/2028",
+      "rubro": "Alimentos Lácteos",
+      "categoria": "Leches fermentadas",
+      "marca": "LA SERENISIMA YOGURISIMO",
+      "denominacion": "YOGUR CON PROBIÓTICOS ENDULZADO PARCIALMENTE DESCREMADO FORTIFICADO CON VITAMINA D SABOR NATURAL LIBRE DE GLUTEN",
+      "unidad_consumo": {"tipo": "Primario", "material": "POTE DE PROPILENO + TAPA DE ALUMINIO", "contenido_neto": "300 g"}
+    }
+  ],
+  "failed_detail": {
+    "rnpa": "17-004508",
+    "attempted_on_local_date": "2026-11-10",
+    "wrapper_status": 200,
+    "detail_status": 404,
+    "note": "El enlace de búsqueda muestra un contenedor con iframe. La ruta de detalle devolvió 404 con token literal, codificado y sin relleno."
+  },
+  "excluded_markup": {
+    "element": "input#exportador",
+    "raw_value_seen_in_all_four_details": "RNE N° 08-000418<br>RNE N° 08-002309<br>Elaborador",
+    "reason": "Contenido oculto idéntico en cuatro registros de empresas distintas. Evidencia insuficiente para asignar el rol de elaborador."
+  }
+}

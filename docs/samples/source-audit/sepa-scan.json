@@ -1,0 +1,83 @@
+{
+  "archive_sha256": "74e7d2ff74c64b9807baaa63adabdf2a656de90db7121583a8ba31501ea26cf7",
+  "members": [
+    {
+      "member": "2026-11-06/sepa_1_comercio-sepa-47_2026-11-06_09-05-10.zip",
+      "sha256": "0689eaa97db048e441da0cce4aaf5766c24f672c3f5b9292362893a351b732a2",
+      "header": [
+        "id_comercio",
+        "id_bandera",
+        "id_sucursal",
+        "id_producto",
+        "productos_ean",
+        "productos_descripcion",
+        "productos_cantidad_presentacion",
+        "productos_unidad_medida_presentacion",
+        "productos_marca",
+        "productos_precio_lista",
+        "productos_precio_referencia",
+        "productos_cantidad_referencia",
+        "productos_unidad_medida_referencia",
+        "productos_precio_unitario_promo1",
+        "productos_leyenda_promo1",
+        "productos_precio_unitario_promo2",
+        "productos_leyenda_promo2"
+      ],
+      "rows": 19274,
+      "lexical_matches": 84,
+      "malformed_rows": 2
+    },
+    {
+      "member": "2026-11-06/sepa_1_comercio-sepa-12_2026-11-06_09-05-10.zip",
+      "sha256": "d21b919a45fdbb9bccc1358f876f3943d5bbe95a9435ec54f9eca1847152cd56",
+      "header": [
+        "id_comercio",
+        "id_bandera",
+        "id_sucursal",
+        "id_producto",
+        "productos_ean",
+        "productos_descripcion",
+        "productos_cantidad_presentacion",
+        "productos_unidad_medida_presentacion",
+        "productos_marca",
+        "productos_precio_lista",
+        "productos_precio_referencia",
+        "productos_cantidad_referencia",
+        "productos_unidad_medida_referencia",
+        "productos_precio_unitario_promo1",
+        "productos_leyenda_promo1",
+        "productos_precio_unitario_promo2",
+        "productos_leyenda_promo2"
+      ],
+      "rows": 1057995,
+      "lexical_matches": 12916,
+      "malformed_rows": 2
+    },
+    {
+      "member": "2026-11-06/sepa_2_comercio-sepa-5_2026-11-06_01-05-07.zip",
+      "sha256": "8611a101d6b8b7dc1ab7ea486f6d942c7b8bb23f13e4597568736e0b59394580",
+      "header": [
+        "id_comercio",
+        "id_bandera",
+        "id_sucursal",
+        "id_producto",
+        "productos_ean",
+        "productos_descripcion",
+        "productos_cantidad_presentacion",
+        "productos_unidad_medida_presentacion",
+        "productos_marca",
+        "productos_precio_lista",
+        "productos_precio_referencia",
+        "productos_cantidad_referencia",
+        "productos_unidad_medida_referencia",
+        "productos_precio_unitario_promo1",
+        "productos_leyenda_promo1",
+        "productos_precio_unitario_promo2",
+        "productos_leyenda_promo2"
+      ],
+      "rows": 18902,
+      "lexical_matches": 588,
+      "malformed_rows": 2
+    }
+  ]
+}
