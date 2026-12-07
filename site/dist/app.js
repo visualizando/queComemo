@@ -526,9 +526,47 @@ element("presets").addEventListener("click", (event) => {
   yDirection.value = "more";
   render();
 });
-document.querySelector('a[href="#fuentes"]').addEventListener("click", () => {
-  element("fuentes").open = true;
+const topbar = document.querySelector(".topbar");
+const intro = document.querySelector(".intro");
+const sectionLinks = Array.from(topbar.querySelectorAll(".section-nav a"), (link) => ({
+  link, section: element(link.hash.slice(1)),
+}));
+
+function updateSectionMenu() {
+  topbar.classList.toggle("is-compact", intro.getBoundingClientRect().bottom <= 96);
+  const headerBottom = topbar.getBoundingClientRect().bottom;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  for (const { link, section } of sectionLinks) link.hidden = section.hidden;
+  const visible = sectionLinks.filter(({ link, section }) => !section.hidden && link.getClientRects().length);
+  const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  const current = atEnd ? visible.at(-1) :
+    visible.filter(({ section }) => section.getBoundingClientRect().top <= headerBottom + rem + 2).at(-1) ?? visible[0];
+  for (const { link } of sectionLinks) {
+    if (link === current?.link) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+  if (current) {
+    const { link } = current;
+    const menu = link.parentElement;
+    const bounds = menu.getBoundingClientRect();
+    const item = link.getBoundingClientRect();
+    if (item.left < bounds.left) menu.scrollLeft += item.left - bounds.left;
+    else if (item.right > bounds.right) menu.scrollLeft += item.right - bounds.right;
+  }
+}
+
+for (const { link, section } of sectionLinks) {
+  link.addEventListener("click", () => {
+    if (section.tagName === "DETAILS") section.open = true;
+  });
+}
+const navigationObserver = new ResizeObserver(() => {
+  document.documentElement.style.setProperty("--topbar-height", `${topbar.offsetHeight}px`);
+  updateSectionMenu();
 });
+navigationObserver.observe(topbar);
+navigationObserver.observe(document.querySelector(".results"));
+window.addEventListener("scroll", updateSectionMenu, { passive: true });
 document.addEventListener("change", (event) => {
   if (!event.target.matches("select, input")) return;
   if (event.target.name === "mode" && event.target.value === "scatter" && xNutrient.value === yNutrient.value) {

@@ -13,7 +13,14 @@
   <header class="topbar">
     <div class="wrap topbar-inner">
       <span class="wordmark"><span class="brand-mark" aria-hidden="true"></span>Qué comemos</span>
-      <a href="#fuentes">Fuentes de datos <span aria-hidden="true">↘</span></a>
+      <span class="compact-title" aria-hidden="true">Comparador de yogures</span>
+      <nav class="section-nav" aria-label="Secciones del comparador">
+        <a class="products-jump" href="#seleccion">Yogures</a>
+        <a href="#comparacion">Comparación</a>
+        <a href="#fabricantes">Fabricantes</a>
+        <a href="#nutricion">Nutrición</a>
+        <a href="#fuentes">Fuentes</a>
+      </nav>
     </div>
   </header>
   <main class="wrap">
@@ -23,7 +30,7 @@
     </div>
 
     <div class="workspace">
-      <aside class="products panel" aria-labelledby="products-title">
+      <aside class="products panel" id="seleccion" aria-labelledby="products-title">
         <div class="section-head">
           <h2 id="products-title">Yogures</h2>
           <span class="selection-count" id="selection-count"></span>
@@ -33,7 +40,7 @@
       </aside>
 
       <div class="results">
-        <section class="panel comparison" aria-labelledby="comparison-title">
+        <section class="panel comparison" id="comparacion" aria-labelledby="comparison-title">
           <div class="section-head comparison-head">
             <h2 id="comparison-title">Comparación</h2>
             <label class="base-label" for="base">Mostrar
@@ -85,12 +92,12 @@
           <noscript><p>Activá JavaScript para usar el comparador.</p></noscript>
         </section>
 
-        <section class="panel" aria-labelledby="manufacturers-title">
+        <section class="panel" id="fabricantes" aria-labelledby="manufacturers-title">
           <h2 id="manufacturers-title">Fabricantes</h2>
           <div id="manufacturers"></div>
         </section>
 
-        <section class="panel data-panel" aria-labelledby="data-title">
+        <section class="panel data-panel" id="nutricion" aria-labelledby="data-title">
           <div class="section-head"><h2 id="data-title">Tabla nutricional</h2><span id="table-base" class="muted"></span></div>
           <div class="heatmap-legend" id="heatmap-legend">
             <span>Menor valor</span>
