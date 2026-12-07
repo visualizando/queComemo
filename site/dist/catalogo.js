@@ -4,6 +4,14 @@ window.QUE_COMEMOS = {
   "productos": [
     {
       "id": "ilolay",
+      "vinculos_industriales": [
+        {
+          "rol": "elaborado_para",
+          "empresa": "Sucesores de Alfredo Williner",
+          "evidencia": "La fotografía muestra la leyenda «Elaborado para Sucesores de Alfredo Williner».",
+          "url": "https://images.openfoodfacts.org/images/products/779/078/796/0934/nutrition_es.14.full.jpg"
+        }
+      ],
       "marca": "Ilolay",
       "variante": "Batido sabor natural, sin azúcar agregada",
       "gtin": "7790787960934",
@@ -30,6 +38,15 @@ window.QUE_COMEMOS = {
     },
     {
       "id": "tregar",
+      "vinculos_industriales": [
+        {
+          "rol": "elaborador",
+          "empresa_id": "garcia-hermanos",
+          "empresa": "García Hnos.",
+          "evidencia": "El modelo de rótulo MR-CAL-206, versión 04, del yogur entero natural sin azúcar de 140 g indica «Elaborado por García Hnos.».",
+          "url": "https://www.tregar.com.ar/wp-content/uploads/2024/01/206-Yogur-Natural-sin-Azucar.pdf#page=1"
+        }
+      ],
       "marca": "Tregar",
       "variante": "Entero natural sin azúcar agregada",
       "gtin": null,
@@ -55,6 +72,15 @@ window.QUE_COMEMOS = {
     },
     {
       "id": "beaudroit",
+      "vinculos_industriales": [
+        {
+          "rol": "elaborador",
+          "empresa_id": "prolait",
+          "empresa": "Prolait S.R.L.",
+          "evidencia": "La etiqueta asociada al GTIN 7798327950193 identifica a Prolait S.R.L. como elaborador.",
+          "url": "https://images.openfoodfacts.org/images/products/779/832/795/0193/nutrition_en.17.full.jpg"
+        }
+      ],
       "marca": "Familia Beaudroit",
       "variante": "Entero natural sin azúcar agregada",
       "gtin": "7798327950193",

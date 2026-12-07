@@ -359,6 +359,56 @@ function renderBars(products) {
   showMissing(values.filter(({ amount }) => amount === null).map(({ product }) => product));
 }
 
+function renderManufacturers(products) {
+  const container = element("manufacturers");
+  if (!products.length) {
+    container.replaceChildren(tag("p", "Seleccioná un producto para ver su fabricante.", "muted"));
+    return;
+  }
+
+  const groups = new Map();
+  for (const product of products) {
+    const evidence = product.vinculos_industriales ?? [];
+    const manufacturer = evidence.find(({ rol }) => rol === "elaborador");
+    const id = manufacturer?.empresa_id ?? null;
+    if (!groups.has(id)) {
+      groups.set(id, { name: manufacturer?.empresa ?? "Fabricante sin confirmar", brands: new Map() });
+    }
+    const { brands } = groups.get(id);
+    if (!brands.has(product.marca)) brands.set(product.marca, []);
+    brands.get(product.marca).push({ product, evidence });
+  }
+
+  const tree = tag("ul", undefined, "manufacturer-tree");
+  const roles = { elaborador: "Elaborador", titular_registro: "Titular del registro", elaborado_para: "Elaborado para" };
+  for (const [id, { name, brands }] of [...groups].sort(([a], [b]) => Number(a === null) - Number(b === null))) {
+    const branch = tag("li");
+    const brandList = tag("ul");
+    branch.append(tag("h3", name), brandList);
+    for (const [brand, entries] of brands) {
+      const brandBranch = tag("li");
+      const productList = tag("ul");
+      brandBranch.append(tag("strong", brand), productList);
+      for (const { product, evidence } of entries) {
+        const pack = product.envase_g == null ? "" : ` · ${product.envase_g} g`;
+        const item = tag("li");
+        item.append(tag("span", product.variante + pack));
+        for (const link of evidence) {
+          const detail = tag("details");
+          const source = tag("p", link.evidencia);
+          addLink(source, "Ver fuente", link.url);
+          detail.append(tag("summary", `${roles[link.rol]} · ${link.empresa}`), source);
+          item.append(detail);
+        }
+        productList.append(item);
+      }
+      brandList.append(brandBranch);
+    }
+    tree.append(branch);
+  }
+  container.replaceChildren(tree);
+}
+
 function renderTable(products, axes) {
   element("table-base").textContent = bases[base.value];
   const head = tag("thead");
@@ -423,6 +473,7 @@ function render() {
     renderBars(products);
   }
   table.closest(".data-panel").hidden = products.length < 2;
+  renderManufacturers(products);
   renderTable(products, scatter ? [xNutrient.value, yNutrient.value] : [xNutrient.value]);
   const notes = Array.from(insight.querySelectorAll("p"), (note) => note.textContent).join(" ");
   status.textContent = products.length < 2 ? "Elegí al menos dos yogures." :

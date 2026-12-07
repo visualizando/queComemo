@@ -130,6 +130,15 @@ tr.axis-row th { font-weight: 750; }
 td[data-heat] { border-inline-start: 2px solid var(--white); border-bottom: 2px solid var(--white); }
 .heatmap-missing { color: var(--muted); }
 .table-note { margin-top: .65rem; }
+.manufacturer-tree, .manufacturer-tree ul { list-style: none; margin: .5rem 0 0; padding: 0; }
+.manufacturer-tree { display: grid; gap: .9rem 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); margin-top: 1rem; }
+.manufacturer-tree h3 { margin: 0; font-size: 1rem; line-height: 1.3; }
+.manufacturer-tree ul { border-inline-start: 1px solid var(--line); padding-inline-start: .8rem; }
+.manufacturer-tree ul > li { position: relative; padding: .15rem 0 .4rem; overflow-wrap: anywhere; }
+.manufacturer-tree ul > li::before { content: ""; position: absolute; inset-inline-start: -.8rem; top: .85em; width: .5rem; border-top: 1px solid var(--line); }
+.manufacturer-tree li span, .manufacturer-tree details { font-size: .875rem; }
+.manufacturer-tree summary { min-height: 28px; color: var(--muted); }
+.manufacturer-tree details p { margin-bottom: .4rem; }
 .sources summary { font-weight: 700; min-height: 32px; }
 .source-list { display: grid; gap: .65rem; padding-top: .5rem; font-size: .85rem; }
 .source-list p { color: var(--muted); }
