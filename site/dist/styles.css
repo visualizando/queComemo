@@ -109,6 +109,7 @@ select, input[type="search"] { min-height: 43px; padding: .45rem .55rem; color: 
 .plot-point.fit .point-circle { outline: 2px solid var(--ink); outline-offset: 3px; }
 .point-circle.missing { border-style: dashed; background: var(--white); }
 .plot-point:hover, .plot-point:focus-visible { z-index: 5; }
+.plot-dense .plot-point { width: 24px; height: 24px; }
 .point-label { position: absolute; z-index: 3; max-width: min(8.5rem, 40%); border: 0; border-radius: 4px; padding: 2px 4px; background: rgb(255 255 255 / 95%); color: var(--ink); font-size: .875rem; font-weight: 650; line-height: 1.2; text-align: center; overflow-wrap: anywhere; cursor: pointer; }
 .point-label:hover { text-decoration: underline; text-underline-offset: 3px; }
 .point-line { position: absolute; height: 1px; background: var(--control-border); transform-origin: left center; z-index: 1; pointer-events: none; }
@@ -134,8 +135,9 @@ select, input[type="search"] { min-height: 43px; padding: .45rem .55rem; color: 
 .table-scroll { overflow-x: auto; margin-top: 1rem; border-radius: 4px; }
 table { width: 100%; border-collapse: collapse; font-size: .83rem; }
 th, td { border-bottom: 1px solid var(--line); padding: .55rem .7rem; text-align: right; white-space: nowrap; }
-th:first-child { text-align: left; }
+th:first-child { position: sticky; inset-inline-start: 0; text-align: left; background: var(--white); box-shadow: 1px 0 var(--line); }
 thead th { background: var(--paper); }
+thead th:first-child { background: var(--paper); }
 tbody th { font-weight: 550; }
 tr.axis-row th { font-weight: 750; }
 .heatmap-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; color: var(--muted); font-size: .83rem; margin-top: .85rem; }

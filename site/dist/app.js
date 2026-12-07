@@ -39,10 +39,12 @@ const status = element("chart-status");
 const categorySelect = element("product-category");
 const productSearch = element("product-search");
 const moreButton = element("more-products");
+const selectAll = element("select-all");
+const clearSelection = element("clear-selection");
 const categories = new Map(catalog.categorias.map((group) => [group.id, group]));
 const selections = new Map();
-const maxSelection = 6;
 const pageSize = 12;
+const maxPlotLabels = 20;
 let category = catalog.categorias[0];
 let visibleLimit = pageSize;
 let labels = new Map();
@@ -178,14 +180,14 @@ function showMissing(missing) {
   }
 }
 
-function encoding(key, points) {
+function encoding(key, points, diameterScale = 1) {
   const amounts = key ? points.map(({ product }) => value(product, key)).filter((amount) => amount !== null) : [];
   const min = amounts.length ? Math.min(...amounts) : 0;
   const max = amounts.length ? Math.max(...amounts) : 0;
   return {
     min, max, available: amounts.length > 0,
     color: (amount) => amount === null ? "transparent" : `hsl(215 55% ${max === min ? 52 : 77 - 47 * (amount - min) / (max - min)}%)`,
-    diameter: (amount) => amount === null ? 22 : 2 * Math.sqrt(49 + (max ? amount / max : 0) * 312),
+    diameter: (amount) => diameterScale * (amount === null ? 22 : 2 * Math.sqrt(49 + (max ? amount / max : 0) * 312)),
   };
 }
 
@@ -270,6 +272,8 @@ function renderScatter(products) {
     return row;
   };
   const plot = tag("div", undefined, "plot");
+  const dense = known.length > maxPlotLabels;
+  plot.classList.toggle("plot-dense", dense);
   plot.setAttribute("role", "group");
   plot.setAttribute("aria-label", `Gráfico de dispersión. Eje horizontal ${xTitle}. Eje vertical ${yTitle}.`);
   const xScale = scale(known.map(({ x }) => x));
@@ -278,12 +282,12 @@ function renderScatter(products) {
   yScale.ticks.forEach((number) => tick(plot, 100 - yScale.position(number), display(number), "y"));
   const choices = known.length >= 2 ? pointChoices(known, xDirection.value, yDirection.value) : [];
   const colorScale = encoding(colorNutrient.value, known);
-  const sizeScale = encoding(sizeNutrient.value, known);
+  const sizeScale = encoding(sizeNutrient.value, known, dense ? 0.55 : 1);
   const keys = [...new Set([xNutrient.value, yNutrient.value, colorNutrient.value, sizeNutrient.value].filter(Boolean))];
   for (const point of known) {
     const colorValue = colorNutrient.value ? value(point.product, colorNutrient.value) : null;
     const sizeValue = sizeNutrient.value ? value(point.product, sizeNutrient.value) : null;
-    point.diameter = sizeNutrient.value ? sizeScale.diameter(sizeValue) : 22;
+    point.diameter = sizeNutrient.value ? sizeScale.diameter(sizeValue) : dense ? 10 : 22;
     point.px = xScale.position(point.x);
     point.py = 100 - yScale.position(point.y);
     const button = tag("button", undefined, choices.includes(point) ? "plot-point fit" : "plot-point");
@@ -296,11 +300,17 @@ function renderScatter(products) {
     if ((colorNutrient.value && colorValue === null) || (sizeNutrient.value && sizeValue === null)) circle.classList.add("missing");
     button.append(circle);
     button.setAttribute("aria-label", `${point.product.marca}. ${point.product.variante}${packLabel(point.product)}. ${keys.map((key) => `${nutrients[key][0]} ${display(value(point.product, key))} ${nutrients[key][1]}`).join(". ")}`);
-    point.label = tag("span", productLabel(point.product), "point-label");
-    point.label.setAttribute("aria-hidden", "true");
-    point.line = tag("span", undefined, "point-line");
-    point.line.setAttribute("aria-hidden", "true");
-    for (const target of [button, point.label]) {
+    plot.append(button);
+    const targets = [button];
+    if (!dense) {
+      point.label = tag("span", productLabel(point.product), "point-label");
+      point.label.setAttribute("aria-hidden", "true");
+      point.line = tag("span", undefined, "point-line");
+      point.line.setAttribute("aria-hidden", "true");
+      plot.append(point.line, point.label);
+      targets.push(point.label);
+    }
+    for (const target of targets) {
       target.addEventListener("pointerenter", () => { if (!tooltipPinned) showTooltip(button, point.product, keys); });
       target.addEventListener("pointerleave", () => {
         if (!tooltipPinned) tooltipTimer = setTimeout(hideTooltip, 140);
@@ -313,7 +323,6 @@ function renderScatter(products) {
     }
     button.addEventListener("focus", () => { tooltipPinned = false; showTooltip(button, point.product, keys); });
     button.addEventListener("blur", hideTooltip);
-    plot.append(point.line, button, point.label);
   }
   frame.append(cornerRow("Más"), plot, cornerRow("Menos"));
   graph.append(frame);
@@ -339,11 +348,15 @@ function renderScatter(products) {
     }
     legends.append(legend);
   }
-  graph.append(legends, tag("p", "Pasá el cursor, tocá un punto o usá Tab para ver sus valores. El contorno doble identifica los destacados por los dos ejes.", "chart-help"));
+  const pointHelp = dense ? "Pasá el cursor, tocá un punto o usá Tab para ver su nombre y sus valores." :
+    "Pasá el cursor, tocá un punto o usá Tab para ver sus valores.";
+  graph.append(legends, tag("p", `${pointHelp} El contorno doble identifica los destacados por los dos ejes.`, "chart-help"));
   const encodingMissing = known.filter(({ product }) => [colorNutrient.value, sizeNutrient.value].some((key) => key && value(product, key) === null));
   if (encodingMissing.length) graph.append(tag("p", `Círculo punteado: falta un dato de color o tamaño en ${encodingMissing.map(({ product }) => productLabel(product)).join(", ")}.`, "chart-help"));
-  plotObserver = new ResizeObserver(() => placeLabels(plot, known));
-  plotObserver.observe(plot);
+  if (!dense) {
+    plotObserver = new ResizeObserver(() => placeLabels(plot, known));
+    plotObserver.observe(plot);
+  }
   if (choices.length) {
     const names = choices.map(({ product }) => productLabel(product)).join(", ");
     const line = tag("p");
@@ -482,11 +495,11 @@ function render() {
     if (gtin && repeated.indexOf(label) !== repeated.lastIndexOf(label)) labels.set(id, `${label} · ${gtin}`);
   }
   const scatter = document.querySelector('input[name="mode"]:checked').value === "scatter";
-  element("selection-count").textContent = `${products.length} de ${Math.min(maxSelection, category.productos.length)} para comparar`;
-  element("select-all").disabled = products.length === category.productos.length;
-  element("clear-selection").disabled = products.length === 0;
+  element("selection-count").textContent = `${products.length} de ${category.productos.length} seleccionados`;
+  selectAll.disabled = products.length === category.productos.length;
+  clearSelection.disabled = products.length === 0;
   for (const input of list.querySelectorAll("input")) {
-    input.disabled = !input.checked && products.length >= maxSelection;
+    input.checked = selections.get(category.id).has(input.value);
   }
   element("presets").hidden = !scatter;
   element("y-axis").hidden = !scatter;
@@ -540,15 +553,12 @@ function renderProductList() {
     return terms.every((term) => text.includes(term));
   });
   const visible = matching.slice(0, visibleLimit);
-  const visibleIds = new Set(visible.map(({ id }) => id));
-  const shown = [...visible, ...category.productos.filter(({ id }) => selected.has(id) && !visibleIds.has(id))];
-  const cards = shown.map((product) => {
+  const cards = visible.map((product) => {
     const card = tag("label", undefined, "product");
     const input = tag("input");
     input.type = "checkbox";
     input.value = product.id;
     input.checked = selected.has(product.id);
-    input.disabled = !input.checked && selected.size >= maxSelection;
     const details = tag("span");
     details.append(tag("b", product.marca), tag("small", product.variante + packLabel(product)));
     card.append(input, details);
@@ -598,7 +608,6 @@ function renderCategory() {
   productSearch.value = "";
   visibleLimit = pageSize;
   renderProductList();
-  element("select-all").hidden = category.productos.length > maxSelection;
   const buttons = category.comparaciones.map((id) => {
     const button = tag("button", presets[id].label);
     button.type = "button";
@@ -614,17 +623,15 @@ for (const select of [xNutrient, yNutrient, colorNutrient, sizeNutrient]) {
 }
 for (const group of categories.values()) categorySelect.add(new Option(group.nombre, group.id));
 
-element("select-all").addEventListener("click", () => {
+selectAll.addEventListener("click", () => {
   selections.set(category.id, new Set(category.productos.map(({ id }) => id)));
-  renderProductList();
   render();
-  list.querySelector("input")?.focus();
+  clearSelection.focus();
 });
-element("clear-selection").addEventListener("click", () => {
+clearSelection.addEventListener("click", () => {
   selections.get(category.id).clear();
-  renderProductList();
   render();
-  productSearch.focus();
+  selectAll.focus();
 });
 productSearch.addEventListener("input", () => {
   visibleLimit = pageSize;
@@ -635,7 +642,7 @@ moreButton.addEventListener("click", () => {
   visibleLimit += pageSize;
   renderProductList();
   const next = list.querySelectorAll("input")[previousLimit];
-  if (next && !next.disabled) next.focus();
+  if (next) next.focus();
   else if (moreButton.hidden) productSearch.focus();
 });
 element("presets").addEventListener("click", (event) => {
