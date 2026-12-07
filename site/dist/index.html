@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compará yogures, quesos crema y untables por los nutrientes que te importan.">
+  <meta name="description" content="Buscá y compará alimentos de Argentina por los nutrientes que te importan.">
   <title>Comparador de alimentos · Qué comemos</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="catalogo.js"></script>
@@ -38,8 +38,16 @@
         <label class="category-control" for="product-category">Categoría
           <select id="product-category"></select>
         </label>
+        <label class="category-control" for="product-search">Buscar en esta categoría
+          <input type="search" id="product-search" placeholder="Nombre, marca o código de barras" autocomplete="off">
+        </label>
+        <p id="search-status" class="muted" role="status"></p>
+        <div class="selection-actions">
+          <button class="text-button" type="button" id="select-all">Seleccionar todos</button>
+          <button class="text-button" type="button" id="clear-selection">Limpiar selección</button>
+        </div>
         <div id="products" class="product-list"></div>
-        <button class="text-button" type="button" id="select-all">Seleccionar todos</button>
+        <button class="text-button" type="button" id="more-products">Ver más productos</button>
       </aside>
 
       <div class="results">
@@ -111,6 +119,7 @@
 
         <details class="panel sources" id="fuentes">
           <summary>Fuentes y presentaciones</summary>
+          <p id="off-credit" class="muted">Las fichas colaborativas pueden corresponder a etiquetas anteriores. Datos de <a href="https://world.openfoodfacts.org/data">Open Food Facts</a> bajo <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. <a href="https://raw.githubusercontent.com/visualizando/queComemo/main/data/open-food-facts.json">Ver datos importados</a>.</p>
           <div id="source-list" class="source-list"></div>
         </details>
       </div>

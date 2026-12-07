@@ -19,7 +19,7 @@ button, input, select { font: inherit; }
 a { color: var(--ink); text-underline-offset: .18em; }
 button, select, input { accent-color: var(--ink); }
 button, select, summary { cursor: pointer; }
-button:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+button:focus-visible, select:focus-visible, input[type="search"]:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   outline: 2px solid var(--ink); outline-offset: 3px;
 }
 .wrap { width: min(1160px, calc(100% - 3rem)); margin-inline: auto; }
@@ -52,22 +52,25 @@ h1 { font: 400 clamp(2.8rem, 5.6vw, 4.7rem)/.99 var(--serif); letter-spacing: -.
 h2 { font: 400 clamp(1.5rem, 3vw, 2.1rem)/1.1 var(--serif); letter-spacing: -.035em; }
 .selection-count, .muted { color: var(--muted); font-size: .83rem; }
 .selection-count, td, .ticks, .bar-value { font-variant-numeric: tabular-nums; }
-.product-list { display: grid; gap: .4rem; margin-top: 1rem; }
+.product-list { display: grid; gap: .4rem; margin-top: .4rem; }
 .category-control { display: grid; gap: .3rem; margin-top: .85rem; font-size: .85rem; font-weight: 650; }
-.category-control select { width: 100%; font-weight: 400; }
+.category-control :is(select, input) { width: 100%; font-weight: 400; }
+#search-status { margin-top: .55rem; }
+.selection-actions { display: flex; flex-wrap: wrap; column-gap: .75rem; }
 .product {
   display: grid; grid-template-columns: 1rem minmax(0, 1fr); gap: .7rem; align-items: start;
   min-height: 58px; cursor: pointer; padding: .65rem .55rem; border: 1px solid var(--line); border-radius: 9px;
 }
 .product:has(input:checked) { background: var(--selected); border-color: #c6c6c6; }
+.product:has(input:disabled) { cursor: default; color: var(--muted); }
 .product:has(input:focus-visible), .switch label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .product input { width: 1rem; height: 1rem; margin: .22rem 0 0; }
-.product b { display: block; font-size: .91rem; }
-.product small { display: block; color: var(--muted); font-size: .78rem; line-height: 1.35; }
+.product b { display: block; font-size: .91rem; overflow-wrap: anywhere; }
+.product small { display: block; color: var(--muted); font-size: .78rem; line-height: 1.35; overflow-wrap: anywhere; }
 .text-button { background: transparent; border: 0; color: var(--ink); font-weight: 650; text-decoration: underline; text-underline-offset: .2em; min-height: 44px; padding: 0 .2rem; margin-top: .35rem; font-size: .82rem; }
 .text-button:disabled { cursor: default; color: var(--muted); opacity: .75; }
 .base-label { font-size: .8rem; display: flex; align-items: center; gap: .55rem; }
-select { min-height: 43px; padding: .45rem .55rem; color: var(--ink); background: var(--white); border: 1px solid var(--control-border); border-radius: 7px; font-size: .85rem; min-width: 0; }
+select, input[type="search"] { min-height: 43px; padding: .45rem .55rem; color: var(--ink); background: var(--white); border: 1px solid var(--control-border); border-radius: 7px; font-size: .85rem; min-width: 0; }
 .switch { display: flex; width: fit-content; padding: .22rem; border: 0; background: var(--paper); border-radius: 9px; margin: 1rem 0; gap: .2rem; }
 .switch label { cursor: pointer; min-height: 40px; display: flex; align-items: center; gap: .35rem; padding: .35rem .65rem; border-radius: 7px; font-weight: 650; font-size: .82rem; }
 .switch label:has(input:checked) { background: var(--ink); color: var(--white); }

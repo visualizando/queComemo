@@ -8,16 +8,35 @@ ROOT = Path(__file__).resolve().parents[1]
 target = ROOT / "site" / "dist" / "catalogo.js"
 categories = [
     ("yogures", "Yogures de sabor natural", ["sugars", "sodium", "fat"]),
+    ("yogures-todos", "Yogures · todos los sabores", ["sugars", "sodium", "fat"]),
     ("quesos-crema", "Quesos crema y untables", ["sodium-fat", "sodium", "fat"]),
+    ("cereales", "Cereales para desayuno", ["sugars-fiber", "sugars", "sodium"]),
+    ("galletitas", "Galletitas", ["sugars-fat", "sodium-fat", "sugars-fiber"]),
+    ("alfajores", "Alfajores", ["sugars-fat", "sugars", "fat"]),
+    ("mayonesas", "Mayonesas", ["sodium-fat", "sodium", "fat"]),
 ]
-catalog = {"categorias": []}
+off = json.loads((ROOT / "data" / "open-food-facts.json").read_text(encoding="utf-8"))
+catalog = {"categorias": [], "off_consultado_el": off["consultado_el"]}
 for category_id, name, presets in categories:
-    source = ROOT / "data" / f"piloto-{category_id}.json"
-    category = json.loads(source.read_text(encoding="utf-8"))
-    catalog["categorias"].append({"id": category_id, "nombre": name, "comparaciones": presets, **category})
+    pilot_id = "yogures" if category_id == "yogures-todos" else category_id
+    source = ROOT / "data" / f"piloto-{pilot_id}.json"
+    pilot = json.loads(source.read_text(encoding="utf-8")) if source.exists() else {"productos": []}
+    original_codes = {p["gtin"].zfill(14) for p in pilot["productos"] if p.get("gtin")}
+    imported = [p for p in off["categorias"].get(category_id, []) if p["gtin"].zfill(14) not in original_codes]
+    catalog["categorias"].append({
+        "id": category_id, "nombre": name, "comparaciones": presets,
+        "productos": pilot["productos"] + imported, "piloto_consultado_el": pilot.get("consultado_el"),
+    })
 
-target.write_text(
-    "// Generado por scripts/preparar_interfaz.py desde los catálogos en data/.\n"
-    f"window.QUE_COMEMOS = {json.dumps(catalog, ensure_ascii=False, indent=2)};\n",
-    encoding="utf-8",
-)
+groups = catalog.pop("categorias")
+lines = [
+    "// Generado por scripts/preparar_interfaz.py desde los catálogos en data/.",
+    f"window.QUE_COMEMOS = {{\"off_consultado_el\": {json.dumps(catalog['off_consultado_el'])}, \"categorias\": [",
+]
+for index, group in enumerate(groups):
+    products = group.pop("productos")
+    lines.append(f"  {json.dumps(group, ensure_ascii=False)[:-1]}, \"productos\": [")
+    lines.append(",\n".join(f"    {json.dumps(product, ensure_ascii=False)}" for product in products))
+    lines.append("  ]}" + ("," if index + 1 < len(groups) else ""))
+lines.extend(["]};", ""])
+target.write_text("\n".join(lines), encoding="utf-8")

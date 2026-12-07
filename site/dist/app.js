@@ -18,6 +18,8 @@ const presets = {
   sodium: { label: "Proteína y sodio", x: "sodio_mg", y: "proteinas_g", yDirection: "more" },
   fat: { label: "Proteína y grasas saturadas", x: "grasas_saturadas_g", y: "proteinas_g", yDirection: "more" },
   "sodium-fat": { label: "Sodio y grasas saturadas", x: "sodio_mg", y: "grasas_saturadas_g", yDirection: "less" },
+  "sugars-fat": { label: "Azúcares y grasas saturadas", x: "azucares_totales_g", y: "grasas_saturadas_g", yDirection: "less" },
+  "sugars-fiber": { label: "Azúcares y fibra", x: "azucares_totales_g", y: "fibra_g", yDirection: "more" },
 };
 const bases = { "100g": "Por 100 g", porcion: "Por porción", envase: "Por envase" };
 const format = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 });
@@ -35,9 +37,15 @@ const table = element("nutrition-table");
 const list = element("products");
 const status = element("chart-status");
 const categorySelect = element("product-category");
+const productSearch = element("product-search");
+const moreButton = element("more-products");
 const categories = new Map(catalog.categorias.map((group) => [group.id, group]));
 const selections = new Map();
+const maxSelection = 6;
+const pageSize = 12;
 let category = catalog.categorias[0];
+let visibleLimit = pageSize;
+let labels = new Map();
 let plotObserver;
 let tooltipOwner;
 let tooltipPinned = false;
@@ -60,7 +68,7 @@ function showTooltip(button, product, keys) {
   clearTimeout(tooltipTimer);
   tooltipOwner?.removeAttribute("aria-describedby");
   tooltipOwner = button;
-  tooltip.replaceChildren(tag("strong", product.marca), tag("p", bases[base.value]));
+  tooltip.replaceChildren(tag("strong", product.marca), tag("p", product.variante + packLabel(product)), tag("p", bases[base.value]));
   const details = tag("dl");
   for (const key of keys) {
     const amount = value(product, key);
@@ -99,6 +107,11 @@ function addLink(parent, label, url) {
 }
 
 function value(product, nutrient) {
+  if (product.por_100g) {
+    const original = product.por_100g[nutrient];
+    const grams = { "100g": 100, porcion: product.porcion_g, envase: product.envase_g }[base.value];
+    return original == null || grams == null ? null : original * grams / 100;
+  }
   const original = product.por_porcion[nutrient];
   if (original == null || product.porcion_g == null) return null;
   if (base.value === "envase" && product.envase_g == null) return null;
@@ -117,9 +130,15 @@ function measure(key) {
 }
 
 function selectedProducts() {
-  const selected = new Set(Array.from(list.querySelectorAll("input:checked"), (input) => input.value));
-  selections.set(category.id, selected);
-  return category.productos.filter((product) => selected.has(product.id));
+  return category.productos.filter((product) => selections.get(category.id).has(product.id));
+}
+
+function packLabel(product) {
+  return product.envase_g == null ? "" : ` · ${product.envase_g} g`;
+}
+
+function productLabel(product) {
+  return labels.get(product.id);
 }
 
 function pointChoices(points, xPref, yPref) {
@@ -155,7 +174,7 @@ function tick(plot, position, text, axis) {
 
 function showMissing(missing) {
   if (missing.length) {
-    insight.append(tag("p", `Datos incompletos para este gráfico: ${missing.map((p) => p.marca).join(", ")}.`));
+    insight.append(tag("p", `Datos incompletos para este gráfico: ${missing.map(productLabel).join(", ")}.`));
   }
 }
 
@@ -276,8 +295,8 @@ function renderScatter(products) {
     if (colorNutrient.value) circle.style.background = colorScale.color(colorValue);
     if ((colorNutrient.value && colorValue === null) || (sizeNutrient.value && sizeValue === null)) circle.classList.add("missing");
     button.append(circle);
-    button.setAttribute("aria-label", `${point.product.marca}. ${keys.map((key) => `${nutrients[key][0]} ${display(value(point.product, key))} ${nutrients[key][1]}`).join(". ")}`);
-    point.label = tag("span", point.product.marca, "point-label");
+    button.setAttribute("aria-label", `${point.product.marca}. ${point.product.variante}${packLabel(point.product)}. ${keys.map((key) => `${nutrients[key][0]} ${display(value(point.product, key))} ${nutrients[key][1]}`).join(". ")}`);
+    point.label = tag("span", productLabel(point.product), "point-label");
     point.label.setAttribute("aria-hidden", "true");
     point.line = tag("span", undefined, "point-line");
     point.line.setAttribute("aria-hidden", "true");
@@ -322,11 +341,11 @@ function renderScatter(products) {
   }
   graph.append(legends, tag("p", "Pasá el cursor, tocá un punto o usá Tab para ver sus valores. El contorno doble identifica los destacados por los dos ejes.", "chart-help"));
   const encodingMissing = known.filter(({ product }) => [colorNutrient.value, sizeNutrient.value].some((key) => key && value(product, key) === null));
-  if (encodingMissing.length) graph.append(tag("p", `Círculo punteado: falta un dato de color o tamaño en ${encodingMissing.map(({ product }) => product.marca).join(", ")}.`, "chart-help"));
+  if (encodingMissing.length) graph.append(tag("p", `Círculo punteado: falta un dato de color o tamaño en ${encodingMissing.map(({ product }) => productLabel(product)).join(", ")}.`, "chart-help"));
   plotObserver = new ResizeObserver(() => placeLabels(plot, known));
   plotObserver.observe(plot);
   if (choices.length) {
-    const names = choices.map(({ product }) => product.marca).join(", ");
+    const names = choices.map(({ product }) => productLabel(product)).join(", ");
     const line = tag("p");
     line.append(tag("strong", "Destacados para tus prioridades"), ` · ${names}.`);
     insight.append(line, tag("p", "Para cada destacado, las demás opciones con datos igualan ambos valores o ceden en al menos una de tus prioridades."));
@@ -352,13 +371,13 @@ function renderBars(products) {
       fill.style.width = `${max ? 100 * amount / max : 0}%`;
       track.append(fill);
     }
-    row.append(tag("span", product.marca), track, tag("span", amount === null ? "—" : `${display(amount)} ${unit}`, "bar-value"));
+    row.append(tag("span", productLabel(product)), track, tag("span", amount === null ? "—" : `${display(amount)} ${unit}`, "bar-value"));
     bars.append(row);
   }
   graph.append(bars);
   if (known.length >= 2) {
     const names = values.filter(({ amount }) => amount !== null && Math.abs(amount - best) < 1e-9)
-      .map(({ product }) => product.marca);
+      .map(({ product }) => productLabel(product));
     const label = xDirection.value === "more" ? "Mayor valor" : "Menor valor";
     insight.append(tag("p", `${label} entre los productos con datos · ${names.join(", ")}.`));
   }
@@ -396,9 +415,8 @@ function renderManufacturers(products) {
       const productList = tag("ul");
       brandBranch.append(tag("strong", brand), productList);
       for (const { product, evidence } of entries) {
-        const pack = product.envase_g == null ? "" : ` · ${product.envase_g} g`;
         const item = tag("li");
-        item.append(tag("span", product.variante + pack));
+        item.append(tag("span", product.variante + packLabel(product)));
         for (const link of evidence) {
           const detail = tag("details");
           const source = tag("p", link.evidencia);
@@ -419,7 +437,7 @@ function renderTable(products, axes) {
   element("table-base").textContent = bases[base.value];
   const head = tag("thead");
   const headers = tag("tr");
-  for (const name of ["Nutriente", ...products.map((product) => product.marca)]) {
+  for (const name of ["Nutriente", ...products.map(productLabel)]) {
     const header = tag("th", name);
     header.scope = "col";
     headers.append(header);
@@ -454,9 +472,22 @@ function render() {
   hideTooltip();
   plotObserver?.disconnect();
   const products = selectedProducts();
+  const brandCounts = new Map();
+  for (const { marca } of products) brandCounts.set(searchable(marca), (brandCounts.get(searchable(marca)) ?? 0) + 1);
+  labels = new Map(products.map((product) => [product.id, brandCounts.get(searchable(product.marca)) === 1
+    ? product.marca : product.variante + packLabel(product)]));
+  const repeated = [...labels.values()];
+  for (const { id, gtin } of products) {
+    const label = labels.get(id);
+    if (gtin && repeated.indexOf(label) !== repeated.lastIndexOf(label)) labels.set(id, `${label} · ${gtin}`);
+  }
   const scatter = document.querySelector('input[name="mode"]:checked').value === "scatter";
-  element("selection-count").textContent = `${products.length} de ${category.productos.length}`;
+  element("selection-count").textContent = `${products.length} de ${Math.min(maxSelection, category.productos.length)} para comparar`;
   element("select-all").disabled = products.length === category.productos.length;
+  element("clear-selection").disabled = products.length === 0;
+  for (const input of list.querySelectorAll("input")) {
+    input.disabled = !input.checked && products.length >= maxSelection;
+  }
   element("presets").hidden = !scatter;
   element("y-axis").hidden = !scatter;
   element("encoding-controls").hidden = !scatter;
@@ -482,6 +513,7 @@ function render() {
   table.closest(".data-panel").hidden = products.length < 2;
   renderManufacturers(products);
   renderTable(products, scatter ? [xNutrient.value, yNutrient.value] : [xNutrient.value]);
+  renderSources(products);
   const notes = Array.from(insight.querySelectorAll("p"), (note) => note.textContent).join(" ");
   const selection = products.length < 2 ? "Elegí al menos dos productos." :
     `${products.length} productos. ${bases[base.value]}. ${notes}`;
@@ -496,37 +528,77 @@ function applyPreset(id) {
   yDirection.value = preset.yDirection;
 }
 
-function renderCategory() {
-  const sources = element("source-list");
+function searchable(value) {
+  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("es-AR");
+}
+
+function renderProductList() {
   const selected = selections.get(category.id);
-  list.replaceChildren();
-  sources.replaceChildren();
-  for (const product of category.productos) {
+  const terms = searchable(productSearch.value).trim().split(/\s+/).filter(Boolean);
+  const matching = category.productos.filter((product) => {
+    const text = searchable(`${product.marca} ${product.variante}${packLabel(product)} ${product.gtin ?? ""}`);
+    return terms.every((term) => text.includes(term));
+  });
+  const visible = matching.slice(0, visibleLimit);
+  const visibleIds = new Set(visible.map(({ id }) => id));
+  const shown = [...visible, ...category.productos.filter(({ id }) => selected.has(id) && !visibleIds.has(id))];
+  const cards = shown.map((product) => {
     const card = tag("label", undefined, "product");
     const input = tag("input");
     input.type = "checkbox";
     input.value = product.id;
-    input.checked = selected?.has(product.id) ?? true;
+    input.checked = selected.has(product.id);
+    input.disabled = !input.checked && selected.size >= maxSelection;
     const details = tag("span");
-    const pack = product.envase_g == null ? "" : ` · ${product.envase_g} g`;
-    details.append(tag("b", product.marca), tag("small", product.variante + pack));
+    details.append(tag("b", product.marca), tag("small", product.variante + packLabel(product)));
     card.append(input, details);
-    list.append(card);
+    return card;
+  });
+  list.replaceChildren(...cards);
+  moreButton.hidden = visible.length === matching.length;
+  element("search-status").textContent = !matching.length ? "Sin resultados para esta búsqueda." :
+    `Mostrando ${visible.length} de ${matching.length}${terms.length ? " coincidencias" : " fichas en esta categoría"}.`;
+}
 
+function renderSources(products) {
+  const sources = element("source-list");
+  sources.replaceChildren();
+  element("off-credit").hidden = !category.productos.some((product) => product.por_100g);
+  if (!products.length) sources.append(tag("p", "Seleccioná un producto para ver su fuente."));
+  for (const product of products) {
     const source = tag("div");
     const body = tag("p", product.nota);
-    addLink(body, product.fuente.tipo, product.fuente.url);
+    if (product.por_100g) {
+      addLink(body, "Ficha colaborativa y foto de etiqueta", `https://ar.openfoodfacts.org/producto/${product.gtin}`);
+    } else {
+      addLink(body, product.fuente.tipo, product.fuente.url);
+    }
     if (product.identidad_url) addLink(body, "Ficha comercial", product.identidad_url);
     const conflict = product.observacion_en_conflicto;
     if (conflict) {
       body.append(" ", conflict.nota);
       addLink(body, conflict.fuente, conflict.url);
     }
-    source.append(tag("strong", product.marca + pack), body);
+    source.append(tag("strong", `${product.marca} · ${product.variante}${packLabel(product)}`), body);
     sources.append(source);
   }
-  sources.append(tag("p", `Fuentes consultadas el ${category.consultado_el}. Los valores se calculan desde la porción declarada.`));
+  if (products.some((product) => product.por_100g)) {
+    sources.append(tag("p", `Importación de Open Food Facts del ${catalog.off_consultado_el}. Los valores por porción o por envase requieren su peso en gramos.`));
+  }
+  if (products.some((product) => product.por_porcion)) {
+    sources.append(tag("p", `Fuentes del piloto consultadas el ${category.piloto_consultado_el}.`));
+  }
+}
 
+function renderCategory() {
+  if (!selections.has(category.id)) {
+    const initial = category.productos.filter((product) => !product.por_100g);
+    selections.set(category.id, new Set(initial.map(({ id }) => id)));
+  }
+  productSearch.value = "";
+  visibleLimit = pageSize;
+  renderProductList();
+  element("select-all").hidden = category.productos.length > maxSelection;
   const buttons = category.comparaciones.map((id) => {
     const button = tag("button", presets[id].label);
     button.type = "button";
@@ -543,9 +615,28 @@ for (const select of [xNutrient, yNutrient, colorNutrient, sizeNutrient]) {
 for (const group of categories.values()) categorySelect.add(new Option(group.nombre, group.id));
 
 element("select-all").addEventListener("click", () => {
-  for (const input of list.querySelectorAll("input")) input.checked = true;
+  selections.set(category.id, new Set(category.productos.map(({ id }) => id)));
+  renderProductList();
   render();
-  list.querySelector("input").focus();
+  list.querySelector("input")?.focus();
+});
+element("clear-selection").addEventListener("click", () => {
+  selections.get(category.id).clear();
+  renderProductList();
+  render();
+  productSearch.focus();
+});
+productSearch.addEventListener("input", () => {
+  visibleLimit = pageSize;
+  renderProductList();
+});
+moreButton.addEventListener("click", () => {
+  const previousLimit = visibleLimit;
+  visibleLimit += pageSize;
+  renderProductList();
+  const next = list.querySelectorAll("input")[previousLimit];
+  if (next && !next.disabled) next.focus();
+  else if (moreButton.hidden) productSearch.focus();
 });
 element("presets").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-preset]");
@@ -596,9 +687,15 @@ navigationObserver.observe(document.querySelector(".results"));
 window.addEventListener("scroll", updateSectionMenu, { passive: true });
 document.addEventListener("change", (event) => {
   if (!event.target.matches("select, input")) return;
+  if (event.target === productSearch) return;
   if (event.target === categorySelect) {
     category = categories.get(categorySelect.value);
     renderCategory();
+  }
+  if (list.contains(event.target)) {
+    const selected = selections.get(category.id);
+    if (event.target.checked) selected.add(event.target.value);
+    else selected.delete(event.target.value);
   }
   if (event.target.name === "mode" && event.target.value === "scatter" && xNutrient.value === yNutrient.value) {
     yNutrient.value = xNutrient.value === "proteinas_g" ? "sodio_mg" : "proteinas_g";
