@@ -44,6 +44,17 @@ button:focus-visible, select:focus-visible, input[type="search"]:focus-visible, 
 h1, h2, p { margin: 0; }
 h1 { font: 400 clamp(2.8rem, 5.6vw, 4.7rem)/.99 var(--serif); letter-spacing: -.06em; }
 .intro p { margin-top: .85rem; color: var(--muted); max-width: 38rem; }
+.share-button { min-height: 44px; border: 1px solid var(--control-border); border-radius: 8px; background: var(--white); color: var(--ink); padding: .4rem .75rem; font-weight: 650; font-size: .85rem; }
+.share-button:enabled:hover { background: var(--selected); }
+.share-button:disabled { cursor: default; opacity: .65; }
+.export-button { margin-top: .8rem; }
+#share-dialog { width: min(34rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: 1rem; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); background: var(--white); }
+#share-dialog::backdrop { background: #0007; }
+#share-dialog input { min-width: 0; min-height: 44px; border: 1px solid var(--control-border); border-radius: 7px; padding: .4rem; }
+#share-dialog input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.share-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .55rem; }
+#image-preview { display: block; max-width: 100%; max-height: 48vh; margin: .6rem auto; border: 1px solid var(--line); object-fit: contain; }
+#share-status { margin-top: .55rem; }
 .workspace { display: grid; grid-template-columns: minmax(230px, 285px) minmax(0, 1fr); gap: 1.25rem; align-items: start; padding-bottom: 3rem; }
 .products { position: sticky; inset-block-start: calc(var(--topbar-height) + 1rem); max-height: calc(100dvh - var(--topbar-height) - 2rem); overflow-y: auto; }
 .results { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }

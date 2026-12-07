@@ -4,6 +4,8 @@ Comparador de alimentos dentro de una categoría. Incluye yogures, quesos crema 
 
 El piloto conserva sus valores por porción. Los productos importados conservan los valores por 100 g del índice de Open Food Facts y enlazan a cada ficha. El guion en la tabla indica un dato ausente o en revisión.
 
+El enlace de la comparación guarda la categoría, la selección, los filtros y la configuración del gráfico. Las imágenes para compartir se generan como PNG verticales de 1080 × 1350 píxeles. La tabla y el gráfico de barras se dividen en tarjetas cuando el contenido supera el espacio de una imagen.
+
 ## Probar localmente
 
 Requiere Python 3. Abrí una terminal en la carpeta del proyecto y ejecutá

@@ -29,6 +29,7 @@ jobs:
         run: |
           python scripts/preparar_interfaz.py
           node --check site/dist/app.js
+          node --check site/dist/compartir.js
           node --check site/dist/catalogo.js
       - uses: actions/configure-pages@v5
       - name: Nombrar el artefacto de esta ejecución

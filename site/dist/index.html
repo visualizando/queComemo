@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Buscá y compará alimentos de Argentina por los nutrientes que te importan.">
   <title>Comparador de alimentos · Qué comemos</title>
-  <link rel="stylesheet" href="styles.css?v=filtros-multiples">
+  <link rel="stylesheet" href="styles.css?v=compartir">
   <script defer src="catalogo.js?v=filtros-multiples"></script>
-  <script defer src="app.js?v=filtros-multiples"></script>
+  <script defer src="app.js?v=compartir"></script>
+  <script defer src="compartir.js?v=compartir"></script>
 </head>
 <body>
   <header class="topbar">
@@ -24,9 +25,12 @@
     </div>
   </header>
   <main class="wrap">
-    <div class="intro">
-      <h1>Comparador de <em>alimentos</em></h1>
-      <p>Elegí una categoría y compará los productos que te interesan.</p>
+    <div class="intro section-head">
+      <div>
+        <h1>Comparador de <em>alimentos</em></h1>
+        <p>Elegí una categoría y compará los productos que te interesan.</p>
+      </div>
+      <button type="button" id="share-comparison" class="share-button">Compartir comparación</button>
     </div>
 
     <div class="workspace">
@@ -107,6 +111,7 @@
           </div>
           <div id="graph" class="graph"></div>
           <div id="insight" class="insight"></div>
+          <button type="button" id="export-graph" class="share-button export-button" disabled>Imagen del gráfico</button>
           <p id="chart-status" class="sr-only" role="status"></p>
           <noscript><p>Activá JavaScript para usar el comparador.</p></noscript>
         </section>
@@ -127,6 +132,7 @@
             <table id="nutrition-table" aria-describedby="heatmap-note"></table>
           </div>
           <p class="muted table-note" id="heatmap-note">Cada fila tiene su propia escala para los productos seleccionados. Los valores iguales comparten tono. El guion indica que falta el dato.</p>
+          <button type="button" id="export-table" class="share-button export-button" disabled>Imagen de la tabla</button>
         </section>
 
         <details class="panel sources" id="fuentes">
@@ -137,5 +143,29 @@
       </div>
     </div>
   </main>
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <div class="section-head">
+      <h2 id="share-title">Compartir comparación</h2>
+      <form method="dialog"><button class="text-button">Cerrar</button></form>
+    </div>
+    <div id="image-share" hidden>
+      <label class="category-control" id="image-page-control" for="image-page" hidden>Tarjeta
+        <select id="image-page"></select>
+      </label>
+      <img id="image-preview" alt="Vista previa de la imagen para compartir">
+      <div class="share-actions">
+        <button class="share-button" type="button" id="copy-image">Copiar PNG</button>
+        <button class="share-button" type="button" id="download-image">Descargar PNG</button>
+      </div>
+    </div>
+    <label class="category-control" for="share-url">Enlace a esta comparación
+      <input id="share-url" type="url" readonly>
+    </label>
+    <div class="share-actions">
+      <button class="share-button" type="button" id="copy-link">Copiar enlace</button>
+      <button class="share-button" type="button" id="native-share" hidden>Compartir enlace…</button>
+    </div>
+    <p class="muted" id="share-status" role="status"></p>
+  </dialog>
 </body>
 </html>

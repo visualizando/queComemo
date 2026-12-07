@@ -47,6 +47,11 @@ const selectResults = element("select-results");
 const clearSelection = element("clear-selection");
 const categories = new Map(catalog.categorias.map((group) => [group.id, group]));
 const selections = new Map();
+const modes = [...document.querySelectorAll('input[name="mode"]')];
+const linkControls = {
+  base, x: xNutrient, y: yNutrient, px: xDirection, py: yDirection, color: colorNutrient, tam: sizeNutrient,
+};
+const linkKeys = ["grupo", "modo", "q", "marca", "peso", "sel", "omitir", ...Object.keys(linkControls)];
 const maxPlotLabels = 20;
 let category = catalog.categorias[0];
 let matchingProducts = [];
@@ -136,6 +141,72 @@ function measure(key) {
 
 function selectedProducts() {
   return category.productos.filter((product) => selections.get(category.id).has(product.id));
+}
+
+function linkProductId(product) {
+  return product.id.startsWith("off-") ? Number(product.gtin).toString(36).toUpperCase() : product.id;
+}
+
+function comparisonUrl() {
+  const url = new URL(location.href);
+  for (const key of linkKeys) url.searchParams.delete(key);
+  const params = url.searchParams;
+  params.set("grupo", category.id);
+  params.set("modo", modes.find((mode) => mode.checked).value);
+  for (const [key, control] of Object.entries(linkControls)) {
+    if (control.value) params.set(key, control.value);
+  }
+  const query = productSearch.value.trim();
+  if (query) params.set("q", query);
+  for (const brand of checkedValues(brandOptions)) params.append("marca", brand);
+  for (const weight of checkedValues(weightOptions)) params.append("peso", weight);
+
+  const selected = selections.get(category.id);
+  const exclude = selected.size > category.productos.length / 2;
+  const ids = category.productos.filter(({ id }) => selected.has(id) !== exclude).map(linkProductId);
+  params.set(exclude ? "omitir" : "sel", ids.join("."));
+  return url;
+}
+
+function syncComparisonUrl() {
+  const url = comparisonUrl();
+  if (url.href !== location.href) history.replaceState(history.state, "", url);
+}
+
+function restoreComparison() {
+  const params = new URLSearchParams(location.search);
+  category = categories.get(params.get("grupo")) ?? catalog.categorias[0];
+  categorySelect.value = category.id;
+  const hasSelection = params.has("sel") || params.has("omitir");
+  const omitted = !params.has("sel") && params.has("omitir");
+  const ids = new Set((params.get(omitted ? "omitir" : "sel") ?? "").split("."));
+  selections.set(category.id, new Set(category.productos.filter((product) =>
+    hasSelection ? ids.has(linkProductId(product)) !== omitted : !product.por_100g).map(({ id }) => id)));
+
+  renderCategory();
+  productSearch.value = params.get("q") ?? "";
+  for (const [container, key] of [[brandOptions, "marca"], [weightOptions, "peso"]]) {
+    const values = new Set(params.getAll(key));
+    for (const input of container.querySelectorAll("input")) input.checked = values.has(input.value);
+  }
+  if (params.has("marca") || params.has("peso")) productFilters.open = true;
+  const mode = modes.find(({ value }) => value === params.get("modo")) ?? modes[0];
+  mode.checked = true;
+  base.selectedIndex = 0;
+  colorNutrient.selectedIndex = sizeNutrient.selectedIndex = 0;
+  for (const [key, control] of Object.entries(linkControls)) {
+    const desired = params.get(key);
+    if ([...control.options].some(({ value }) => value === desired)) control.value = desired;
+  }
+  ensureDistinctAxes();
+  renderProductList();
+  render(false);
+}
+
+function ensureDistinctAxes() {
+  if (modes[0].checked && xNutrient.value === yNutrient.value) {
+    yNutrient.value = xNutrient.value === "proteinas_g" ? "sodio_mg" : "proteinas_g";
+  }
 }
 
 function packLabel(product) {
@@ -492,7 +563,7 @@ function renderTable(products, axes) {
   table.replaceChildren(head, body);
 }
 
-function render() {
+function render(updateUrl = true) {
   hideTooltip();
   plotObserver?.disconnect();
   const products = selectedProducts();
@@ -537,6 +608,8 @@ function render() {
     renderBars(products);
   }
   table.closest(".data-panel").hidden = products.length < 2;
+  element("export-table").disabled = products.length < 2;
+  element("export-graph").disabled = !graph.querySelector(".plot-point, .bar-fill");
   renderManufacturers(products);
   renderTable(products, scatter ? [xNutrient.value, yNutrient.value] : [xNutrient.value]);
   renderSources(products);
@@ -544,6 +617,7 @@ function render() {
   const selection = products.length < 2 ? "Elegí al menos dos productos." :
     `${products.length} productos. ${bases[base.value]}. ${notes}`;
   status.textContent = `${category.nombre}. ${selection}`;
+  if (updateUrl) syncComparisonUrl();
 }
 
 function applyPreset(id) {
@@ -694,12 +768,16 @@ clearSelection.addEventListener("click", () => {
   render();
   selectAll.focus();
 });
-productSearch.addEventListener("input", renderProductList);
-productFilters.addEventListener("change", renderProductList);
+function updateFilters() {
+  renderProductList();
+  syncComparisonUrl();
+}
+productSearch.addEventListener("input", updateFilters);
+productFilters.addEventListener("change", updateFilters);
 clearFilters.addEventListener("click", () => {
   productSearch.value = "";
   for (const input of productFilters.querySelectorAll("input:checked")) input.checked = false;
-  renderProductList();
+  updateFilters();
   productSearch.focus();
 });
 element("presets").addEventListener("click", (event) => {
@@ -749,6 +827,7 @@ const navigationObserver = new ResizeObserver(() => {
 navigationObserver.observe(topbar);
 navigationObserver.observe(document.querySelector(".results"));
 window.addEventListener("scroll", updateSectionMenu, { passive: true });
+window.addEventListener("popstate", restoreComparison);
 document.addEventListener("change", (event) => {
   if (!event.target.matches("select, input")) return;
   if (event.target === productSearch || productFilters.contains(event.target)) return;
@@ -761,10 +840,7 @@ document.addEventListener("change", (event) => {
     if (event.target.checked) selected.add(event.target.value);
     else selected.delete(event.target.value);
   }
-  if (event.target.name === "mode" && event.target.value === "scatter" && xNutrient.value === yNutrient.value) {
-    yNutrient.value = xNutrient.value === "proteinas_g" ? "sodio_mg" : "proteinas_g";
-  }
+  ensureDistinctAxes();
   render();
 });
-renderCategory();
-render();
+restoreComparison();
