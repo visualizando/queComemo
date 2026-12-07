@@ -38,8 +38,13 @@ const list = element("products");
 const status = element("chart-status");
 const categorySelect = element("product-category");
 const productSearch = element("product-search");
+const productBrand = element("product-brand");
+const minWeight = element("weight-min");
+const maxWeight = element("weight-max");
+const productFilters = element("product-filters");
 const moreButton = element("more-products");
 const selectAll = element("select-all");
+const selectResults = element("select-results");
 const clearSelection = element("clear-selection");
 const categories = new Map(catalog.categorias.map((group) => [group.id, group]));
 const selections = new Map();
@@ -47,6 +52,7 @@ const pageSize = 12;
 const maxPlotLabels = 20;
 let category = catalog.categorias[0];
 let visibleLimit = pageSize;
+let matchingProducts = [];
 let labels = new Map();
 let plotObserver;
 let tooltipOwner;
@@ -498,8 +504,10 @@ function render() {
   element("selection-count").textContent = `${products.length} de ${category.productos.length} seleccionados`;
   selectAll.disabled = products.length === category.productos.length;
   clearSelection.disabled = products.length === 0;
+  const selected = selections.get(category.id);
+  updateSelectResults(selected);
   for (const input of list.querySelectorAll("input")) {
-    input.checked = selections.get(category.id).has(input.value);
+    input.checked = selected.has(input.value);
   }
   element("presets").hidden = !scatter;
   element("y-axis").hidden = !scatter;
@@ -545,14 +553,35 @@ function searchable(value) {
   return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("es-AR");
 }
 
+function updateSelectResults(selected) {
+  selectResults.disabled = matchingProducts.every(({ id }) => selected.has(id));
+}
+
 function renderProductList() {
   const selected = selections.get(category.id);
   const terms = searchable(productSearch.value).trim().split(/\s+/).filter(Boolean);
-  const matching = category.productos.filter((product) => {
+  const brand = productBrand.value;
+  const min = minWeight.value === "" ? null : minWeight.valueAsNumber;
+  const max = maxWeight.value === "" ? null : maxWeight.valueAsNumber;
+  const invalidMin = !minWeight.validity.valid;
+  const invalidMax = !maxWeight.validity.valid;
+  const reversed = min !== null && max !== null && min > max;
+  const weightError = reversed ? "El peso mínimo debe ser menor o igual al máximo." :
+    invalidMin || invalidMax ? "Ingresá un peso válido de 0 g o más." : "";
+  minWeight.setAttribute("aria-invalid", String(invalidMin || reversed));
+  maxWeight.setAttribute("aria-invalid", String(invalidMax || reversed));
+  element("weight-error").textContent = weightError;
+
+  const weightFilter = min !== null || max !== null;
+  const filtered = Boolean(terms.length || brand || weightFilter || weightError);
+  matchingProducts = weightError ? [] : category.productos.filter((product) => {
+    if (brand && brand !== searchable(product.marca)) return false;
+    const weight = product.envase_g;
+    if (weightFilter && (weight == null || weight < (min ?? 0) || weight > (max ?? Infinity))) return false;
     const text = searchable(`${product.marca} ${product.variante}${packLabel(product)} ${product.gtin ?? ""}`);
     return terms.every((term) => text.includes(term));
   });
-  const visible = matching.slice(0, visibleLimit);
+  const visible = matchingProducts.slice(0, visibleLimit);
   const cards = visible.map((product) => {
     const card = tag("label", undefined, "product");
     const input = tag("input");
@@ -565,9 +594,11 @@ function renderProductList() {
     return card;
   });
   list.replaceChildren(...cards);
-  moreButton.hidden = visible.length === matching.length;
-  element("search-status").textContent = !matching.length ? "Sin resultados para esta búsqueda." :
-    `Mostrando ${visible.length} de ${matching.length}${terms.length ? " coincidencias" : " fichas en esta categoría"}.`;
+  moreButton.hidden = visible.length === matchingProducts.length;
+  selectResults.hidden = !filtered;
+  updateSelectResults(selected);
+  element("search-status").textContent = weightError ? "" : !matchingProducts.length ? "Sin resultados con estos filtros." :
+    `Mostrando ${visible.length} de ${matchingProducts.length}${filtered ? " coincidencias" : " fichas en esta categoría"}.`;
 }
 
 function renderSources(products) {
@@ -606,6 +637,16 @@ function renderCategory() {
     selections.set(category.id, new Set(initial.map(({ id }) => id)));
   }
   productSearch.value = "";
+  minWeight.value = "";
+  maxWeight.value = "";
+  const brands = new Map();
+  for (const { marca } of category.productos) {
+    const key = searchable(marca);
+    if (!brands.has(key)) brands.set(key, marca);
+  }
+  const brandOptions = [...brands].sort(([, a], [, b]) => a.localeCompare(b, "es-AR"));
+  productBrand.replaceChildren(new Option("Todas las marcas", ""),
+    ...brandOptions.map(([key, name]) => new Option(name, key)));
   visibleLimit = pageSize;
   renderProductList();
   const buttons = category.comparaciones.map((id) => {
@@ -628,15 +669,23 @@ selectAll.addEventListener("click", () => {
   render();
   clearSelection.focus();
 });
+selectResults.addEventListener("click", () => {
+  const selected = selections.get(category.id);
+  for (const { id } of matchingProducts) selected.add(id);
+  render();
+  list.querySelector("input")?.focus({ preventScroll: true });
+});
 clearSelection.addEventListener("click", () => {
   selections.get(category.id).clear();
   render();
   selectAll.focus();
 });
-productSearch.addEventListener("input", () => {
+function updateProductFilters() {
   visibleLimit = pageSize;
   renderProductList();
-});
+}
+for (const input of [productSearch, minWeight, maxWeight]) input.addEventListener("input", updateProductFilters);
+productBrand.addEventListener("change", updateProductFilters);
 moreButton.addEventListener("click", () => {
   const previousLimit = visibleLimit;
   visibleLimit += pageSize;
@@ -694,7 +743,7 @@ navigationObserver.observe(document.querySelector(".results"));
 window.addEventListener("scroll", updateSectionMenu, { passive: true });
 document.addEventListener("change", (event) => {
   if (!event.target.matches("select, input")) return;
-  if (event.target === productSearch) return;
+  if (event.target === productSearch || productFilters.contains(event.target)) return;
   if (event.target === categorySelect) {
     category = categories.get(categorySelect.value);
     renderCategory();

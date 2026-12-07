@@ -1,6 +1,6 @@
 # Qué comemos
 
-Comparador de alimentos dentro de una categoría. Incluye yogures, quesos crema y untables, cereales para desayuno, galletitas, alfajores y mayonesas. Se puede buscar por marca, nombre o código de barras, seleccionar productos individuales o comparar toda la categoría, con valores por 100 g, por porción o por envase cuando constan los pesos.
+Comparador de alimentos dentro de una categoría. Incluye yogures, quesos crema y untables, cereales para desayuno, galletitas, alfajores y mayonesas. Se puede buscar por marca, nombre o código de barras y filtrar por marca y peso del envase. La selección puede ser individual, abarcar todos los resultados del filtro o incluir toda la categoría. Los valores se muestran por 100 g, por porción o por envase cuando constan los pesos.
 
 El piloto conserva sus valores por porción. Los productos importados conservan los valores por 100 g del índice de Open Food Facts y enlazan a cada ficha. El guion en la tabla indica un dato ausente o en revisión.
 

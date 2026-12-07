@@ -41,8 +41,25 @@
         <label class="category-control" for="product-search">Buscar en esta categoría
           <input type="search" id="product-search" placeholder="Nombre, marca o código de barras" autocomplete="off">
         </label>
+        <details class="product-filters" id="product-filters">
+          <summary>Filtros de productos</summary>
+          <label class="category-control" for="product-brand">Marca
+            <select id="product-brand"></select>
+          </label>
+          <fieldset class="weight-filter" aria-describedby="weight-error">
+            <legend>Peso del envase</legend>
+            <label for="weight-min">Desde (g)
+              <input type="number" id="weight-min" min="0" step="any" inputmode="decimal" aria-describedby="weight-error">
+            </label>
+            <label for="weight-max">Hasta (g)
+              <input type="number" id="weight-max" min="0" step="any" inputmode="decimal" aria-describedby="weight-error">
+            </label>
+          </fieldset>
+          <p id="weight-error" class="muted" role="status"></p>
+        </details>
         <p id="search-status" class="muted" role="status"></p>
         <div class="selection-actions">
+          <button class="text-button" type="button" id="select-results" hidden>Seleccionar resultados</button>
           <button class="text-button" type="button" id="select-all">Seleccionar toda la categoría</button>
           <button class="text-button" type="button" id="clear-selection">Limpiar selección</button>
         </div>
