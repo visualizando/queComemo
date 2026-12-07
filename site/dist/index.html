@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Buscá y compará alimentos de Argentina por los nutrientes que te importan.">
   <title>Comparador de alimentos · Qué comemos</title>
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="catalogo.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=seleccion-completa">
+  <script defer src="catalogo.js?v=seleccion-completa"></script>
+  <script defer src="app.js?v=seleccion-completa"></script>
 </head>
 <body>
   <header class="topbar">
@@ -63,8 +63,7 @@
           <button class="text-button" type="button" id="select-all">Seleccionar toda la categoría</button>
           <button class="text-button" type="button" id="clear-selection">Limpiar selección</button>
         </div>
-        <div id="products" class="product-list"></div>
-        <button class="text-button" type="button" id="more-products">Ver más productos</button>
+        <div id="products" class="product-list" tabindex="0" role="region" aria-label="Lista de productos"></div>
       </aside>
 
       <div class="results">

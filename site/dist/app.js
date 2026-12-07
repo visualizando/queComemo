@@ -42,16 +42,13 @@ const productBrand = element("product-brand");
 const minWeight = element("weight-min");
 const maxWeight = element("weight-max");
 const productFilters = element("product-filters");
-const moreButton = element("more-products");
 const selectAll = element("select-all");
 const selectResults = element("select-results");
 const clearSelection = element("clear-selection");
 const categories = new Map(catalog.categorias.map((group) => [group.id, group]));
 const selections = new Map();
-const pageSize = 12;
 const maxPlotLabels = 20;
 let category = catalog.categorias[0];
-let visibleLimit = pageSize;
 let matchingProducts = [];
 let labels = new Map();
 let plotObserver;
@@ -258,13 +255,15 @@ function renderScatter(products) {
   const missing = points.filter((point) => !known.includes(point)).map(({ product }) => product);
   const xTitle = measure(xNutrient.value);
   const yTitle = measure(yNutrient.value);
+  graph.append(tag("p", `↕ ${yTitle} · ↔ ${xTitle} · ${bases[base.value].toLowerCase()}`, "plot-title"));
   if (!known.length) {
-    graph.append(tag("p", "No hay productos con datos para ambos ejes. Probá otros nutrientes.", "empty"));
+    graph.append(tag("p", `Ninguno de los ${products.length} productos seleccionados tiene datos para ambos ejes. Podés consultar sus otros datos en la tabla.`, "empty"));
     showMissing(missing);
     return;
   }
-
-  graph.append(tag("p", `↕ ${yTitle} · ↔ ${xTitle} · ${bases[base.value].toLowerCase()}`, "plot-title"));
+  if (missing.length) {
+    graph.append(tag("p", `${known.length} de ${products.length} productos seleccionados tienen datos para ambos ejes. La tabla incluye toda la selección.`, "chart-help"));
+  }
   const frame = tag("div", undefined, "plot-frame");
   const xName = nutrients[xNutrient.value][0].toLocaleLowerCase("es-AR");
   const yName = nutrients[yNutrient.value][0].toLocaleLowerCase("es-AR");
@@ -581,8 +580,7 @@ function renderProductList() {
     const text = searchable(`${product.marca} ${product.variante}${packLabel(product)} ${product.gtin ?? ""}`);
     return terms.every((term) => text.includes(term));
   });
-  const visible = matchingProducts.slice(0, visibleLimit);
-  const cards = visible.map((product) => {
+  const cards = matchingProducts.map((product) => {
     const card = tag("label", undefined, "product");
     const input = tag("input");
     input.type = "checkbox";
@@ -594,11 +592,12 @@ function renderProductList() {
     return card;
   });
   list.replaceChildren(...cards);
-  moreButton.hidden = visible.length === matchingProducts.length;
+  list.scrollTop = 0;
+  list.hidden = !cards.length;
   selectResults.hidden = !filtered;
   updateSelectResults(selected);
-  element("search-status").textContent = weightError ? "" : !matchingProducts.length ? "Sin resultados con estos filtros." :
-    `Mostrando ${visible.length} de ${matchingProducts.length}${filtered ? " coincidencias" : " fichas en esta categoría"}.`;
+  element("search-status").textContent = weightError ? "" : !cards.length ? "Sin resultados con estos filtros." :
+    `${cards.length} ${cards.length === 1 ? "producto" : "productos"}${filtered ? " con estos filtros" : " en esta categoría"}.`;
 }
 
 function renderSources(products) {
@@ -647,7 +646,6 @@ function renderCategory() {
   const brandOptions = [...brands].sort(([, a], [, b]) => a.localeCompare(b, "es-AR"));
   productBrand.replaceChildren(new Option("Todas las marcas", ""),
     ...brandOptions.map(([key, name]) => new Option(name, key)));
-  visibleLimit = pageSize;
   renderProductList();
   const buttons = category.comparaciones.map((id) => {
     const button = tag("button", presets[id].label);
@@ -680,20 +678,8 @@ clearSelection.addEventListener("click", () => {
   render();
   selectAll.focus();
 });
-function updateProductFilters() {
-  visibleLimit = pageSize;
-  renderProductList();
-}
-for (const input of [productSearch, minWeight, maxWeight]) input.addEventListener("input", updateProductFilters);
-productBrand.addEventListener("change", updateProductFilters);
-moreButton.addEventListener("click", () => {
-  const previousLimit = visibleLimit;
-  visibleLimit += pageSize;
-  renderProductList();
-  const next = list.querySelectorAll("input")[previousLimit];
-  if (next) next.focus();
-  else if (moreButton.hidden) productSearch.focus();
-});
+for (const input of [productSearch, minWeight, maxWeight]) input.addEventListener("input", renderProductList);
+productBrand.addEventListener("change", renderProductList);
 element("presets").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-preset]");
   if (!button) return;
