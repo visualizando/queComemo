@@ -1,0 +1,36 @@
+{
+  "7790244941209": [
+    {
+      "rol": "elaborador",
+      "empresa_id": "establecimientos-san-ignacio",
+      "empresa": "Establecimientos San Ignacio S.A.",
+      "rnpa": "21-044166",
+      "rne": "21-049379",
+      "registro_url": "https://www.assal.gov.ar/assa/FormsWeb/rnpaConsumidores/",
+      "evidencia": "La foto del queso crema sin sal agregada de 290 g, asociada a este GTIN, muestra «Elaborado por: Establecimientos San Ignacio S.A.».",
+      "url": "https://images.openfoodfacts.org/images/products/779/024/494/1209/ingredients_en.4.full.jpg"
+    }
+  ],
+  "7790244941223": [
+    {
+      "rol": "elaborador",
+      "empresa_id": "establecimientos-san-ignacio",
+      "empresa": "Establecimientos San Ignacio S.A.",
+      "rnpa": "21-044166",
+      "rne": "21-049379",
+      "registro_url": "https://www.assal.gov.ar/assa/FormsWeb/rnpaConsumidores/",
+      "evidencia": "La misma foto del queso crema sin sal agregada de 480 g muestra el código de barras 7790244941223 y la leyenda «Elaborado por: Establecimientos San Ignacio S.A.».",
+      "url": "https://images.openfoodfacts.org/images/products/779/024/494/1223/4.jpg"
+    }
+  ],
+  "7791337061361": [
+    {
+      "rol": "empresa_en_rotulo",
+      "empresa": "Danone Argentina S.A.",
+      "rnpa": "EX2023-31447268",
+      "rne": "02-030.090",
+      "evidencia": "Un rótulo de Casancrem fotografiado con el código 7791337061361 nombra a Danone Argentina S.A. junto al RNE y al identificador impreso en el campo RNPA. La foto no explicita su rol.",
+      "url": "https://images.openfoodfacts.org/images/products/779/133/706/1361/6.jpg"
+    }
+  ]
+}

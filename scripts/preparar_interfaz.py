@@ -16,6 +16,8 @@ categories = [
     ("mayonesas", "Mayonesas", ["sodium-fat", "sodium", "fat"]),
 ]
 off = json.loads((ROOT / "data" / "open-food-facts.json").read_text(encoding="utf-8"))
+links_by_gtin = json.loads((ROOT / "data" / "vinculos-industriales.json").read_text(encoding="utf-8"))
+links_by_gtin = {code.zfill(14): links for code, links in links_by_gtin.items()}
 catalog = {"categorias": [], "off_consultado_el": off["consultado_el"]}
 for category_id, name, presets in categories:
     pilot_id = "yogures" if category_id == "yogures-todos" else category_id
@@ -23,9 +25,14 @@ for category_id, name, presets in categories:
     pilot = json.loads(source.read_text(encoding="utf-8")) if source.exists() else {"productos": []}
     original_codes = {p["gtin"].zfill(14) for p in pilot["productos"] if p.get("gtin")}
     imported = [p for p in off["categorias"].get(category_id, []) if p["gtin"].zfill(14) not in original_codes]
+    products = pilot["productos"] + imported
+    for product in products:
+        links = links_by_gtin.get((product.get("gtin") or "").zfill(14))
+        if links:
+            product["vinculos_industriales"] = product.get("vinculos_industriales", []) + links
     catalog["categorias"].append({
         "id": category_id, "nombre": name, "comparaciones": presets,
-        "productos": pilot["productos"] + imported, "piloto_consultado_el": pilot.get("consultado_el"),
+        "productos": products, "piloto_consultado_el": pilot.get("consultado_el"),
     })
 
 groups = catalog.pop("categorias")

@@ -26,11 +26,11 @@
     {
       "id": "tregar",
       "vinculos_industriales": [
-        {"rol":"elaborador","empresa_id":"garcia-hermanos","empresa":"García Hnos.","evidencia":"El modelo de rótulo MR-CAL-206, versión 04, del yogur entero natural sin azúcar de 140 g indica «Elaborado por García Hnos.».","url":"https://www.tregar.com.ar/wp-content/uploads/2024/01/206-Yogur-Natural-sin-Azucar.pdf#page=1"}
+        {"rol":"elaborador","empresa_id":"garcia-hermanos","empresa":"García Hnos. Agroindustrial S.R.L.","rnpa":"21-130644","rne":"21-067321","evidencia":"El modelo de rótulo MR-CAL-206, versión 04, del yogur entero natural sin azúcar de 140 g indica «Elaborado por García Hnos.» e imprime el EAN 7793913013689.","url":"https://www.tregar.com.ar/wp-content/uploads/2024/01/206-Yogur-Natural-sin-Azucar.pdf#page=1","registro_url":"https://www.assal.gov.ar/assa/FormsWeb/rnpaConsumidores/"}
       ],
       "marca": "Tregar",
       "variante": "Entero natural sin azúcar agregada",
-      "gtin": null,
+      "gtin": "7793913013689",
       "envase_g": 140,
       "porcion_g": 140,
       "fuente": {
@@ -71,7 +71,7 @@
       "id": "yogurisimo",
       "marca": "Yogurísimo",
       "variante": "Griego sabor natural sin endulzar",
-      "gtin": null,
+      "gtin": "7791337010017",
       "envase_g": 300,
       "porcion_g": 200,
       "fuente": {

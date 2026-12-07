@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Buscá y compará alimentos de Argentina por los nutrientes que te importan.">
   <title>Comparador de alimentos · Qué comemos</title>
-  <link rel="stylesheet" href="styles.css?v=seleccion-completa">
-  <script defer src="catalogo.js?v=seleccion-completa"></script>
-  <script defer src="app.js?v=seleccion-completa"></script>
+  <link rel="stylesheet" href="styles.css?v=filtros-multiples">
+  <script defer src="catalogo.js?v=filtros-multiples"></script>
+  <script defer src="app.js?v=filtros-multiples"></script>
 </head>
 <body>
   <header class="topbar">
@@ -43,19 +43,15 @@
         </label>
         <details class="product-filters" id="product-filters">
           <summary>Filtros de productos</summary>
-          <label class="category-control" for="product-brand">Marca
-            <select id="product-brand"></select>
-          </label>
-          <fieldset class="weight-filter" aria-describedby="weight-error">
-            <legend>Peso del envase</legend>
-            <label for="weight-min">Desde (g)
-              <input type="number" id="weight-min" min="0" step="any" inputmode="decimal" aria-describedby="weight-error">
-            </label>
-            <label for="weight-max">Hasta (g)
-              <input type="number" id="weight-max" min="0" step="any" inputmode="decimal" aria-describedby="weight-error">
-            </label>
+          <fieldset>
+            <legend>Marcas</legend>
+            <div id="product-brands" class="filter-options" tabindex="0" role="region" aria-label="Opciones de marca"></div>
           </fieldset>
-          <p id="weight-error" class="muted" role="status"></p>
+          <fieldset>
+            <legend>Tamaños de envase</legend>
+            <div id="product-weights" class="filter-options weight-options" tabindex="0" role="region" aria-label="Opciones de peso"></div>
+          </fieldset>
+          <button class="text-button" type="button" id="clear-filters">Limpiar filtros</button>
         </details>
         <p id="search-status" class="muted" role="status"></p>
         <div class="selection-actions">

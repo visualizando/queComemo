@@ -38,10 +38,10 @@ const list = element("products");
 const status = element("chart-status");
 const categorySelect = element("product-category");
 const productSearch = element("product-search");
-const productBrand = element("product-brand");
-const minWeight = element("weight-min");
-const maxWeight = element("weight-max");
+const brandOptions = element("product-brands");
+const weightOptions = element("product-weights");
 const productFilters = element("product-filters");
+const clearFilters = element("clear-filters");
 const selectAll = element("select-all");
 const selectResults = element("select-results");
 const clearSelection = element("clear-selection");
@@ -418,28 +418,34 @@ function renderManufacturers(products) {
       groups.set(id, { name: manufacturer?.empresa ?? "Fabricante sin confirmar", brands: new Map() });
     }
     const { brands } = groups.get(id);
-    if (!brands.has(product.marca)) brands.set(product.marca, []);
-    brands.get(product.marca).push({ product, evidence });
+    const brandId = brandKey(product.marca);
+    if (!brands.has(brandId)) brands.set(brandId, { brand: product.marca, entries: [] });
+    brands.get(brandId).entries.push({ product, evidence });
   }
 
   const tree = tag("ul", undefined, "manufacturer-tree");
-  const roles = { elaborador: "Elaborador", titular_registro: "Titular del registro", elaborado_para: "Elaborado para" };
+  const roles = { elaborador: "Elaborador", titular_registro: "Titular del registro", elaborado_para: "Elaborado para", empresa_en_rotulo: "Empresa en el rótulo" };
   for (const [id, { name, brands }] of [...groups].sort(([a], [b]) => Number(a === null) - Number(b === null))) {
     const branch = tag("li");
     const brandList = tag("ul");
     branch.append(tag("h3", name), brandList);
-    for (const [brand, entries] of brands) {
+    for (const { brand, entries } of brands.values()) {
       const brandBranch = tag("li");
       const productList = tag("ul");
       brandBranch.append(tag("strong", brand), productList);
       for (const { product, evidence } of entries) {
         const item = tag("li");
         item.append(tag("span", product.variante + packLabel(product)));
+        if (product.gtin) item.append(tag("p", `GTIN ${product.gtin}`, "muted"));
         for (const link of evidence) {
           const detail = tag("details");
           const source = tag("p", link.evidencia);
           addLink(source, "Ver fuente", link.url);
-          detail.append(tag("summary", `${roles[link.rol]} · ${link.empresa}`), source);
+          if (link.registro_url) addLink(source, "Consultar RNPA en ASSAl", link.registro_url);
+          detail.append(tag("summary", `${roles[link.rol]} · ${link.empresa}`));
+          const ids = [link.rnpa && `RNPA ${link.rnpa}`, link.rne && `RNE ${link.rne}`].filter(Boolean);
+          if (ids.length) detail.append(tag("p", ids.join(" · "), "muted"));
+          detail.append(source);
           item.append(detail);
         }
         productList.append(item);
@@ -552,31 +558,39 @@ function searchable(value) {
   return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("es-AR");
 }
 
+function brandKey(brand) {
+  return searchable(brand).replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
 function updateSelectResults(selected) {
   selectResults.disabled = matchingProducts.every(({ id }) => selected.has(id));
+}
+
+function checkedValues(container) {
+  return new Set(Array.from(container.querySelectorAll("input:checked"), ({ value }) => value));
+}
+
+function setFilterOptions(container, options) {
+  container.replaceChildren(...options.map(([value, name]) => {
+    const label = tag("label");
+    const input = tag("input");
+    input.type = "checkbox";
+    input.value = value;
+    label.append(input, tag("span", name));
+    return label;
+  }));
+  container.scrollTop = 0;
 }
 
 function renderProductList() {
   const selected = selections.get(category.id);
   const terms = searchable(productSearch.value).trim().split(/\s+/).filter(Boolean);
-  const brand = productBrand.value;
-  const min = minWeight.value === "" ? null : minWeight.valueAsNumber;
-  const max = maxWeight.value === "" ? null : maxWeight.valueAsNumber;
-  const invalidMin = !minWeight.validity.valid;
-  const invalidMax = !maxWeight.validity.valid;
-  const reversed = min !== null && max !== null && min > max;
-  const weightError = reversed ? "El peso mínimo debe ser menor o igual al máximo." :
-    invalidMin || invalidMax ? "Ingresá un peso válido de 0 g o más." : "";
-  minWeight.setAttribute("aria-invalid", String(invalidMin || reversed));
-  maxWeight.setAttribute("aria-invalid", String(invalidMax || reversed));
-  element("weight-error").textContent = weightError;
-
-  const weightFilter = min !== null || max !== null;
-  const filtered = Boolean(terms.length || brand || weightFilter || weightError);
-  matchingProducts = weightError ? [] : category.productos.filter((product) => {
-    if (brand && brand !== searchable(product.marca)) return false;
-    const weight = product.envase_g;
-    if (weightFilter && (weight == null || weight < (min ?? 0) || weight > (max ?? Infinity))) return false;
+  const brands = checkedValues(brandOptions);
+  const weights = checkedValues(weightOptions);
+  const filtered = Boolean(terms.length || brands.size || weights.size);
+  matchingProducts = category.productos.filter((product) => {
+    if (brands.size && !brands.has(brandKey(product.marca))) return false;
+    if (weights.size && !weights.has(String(product.envase_g ?? ""))) return false;
     const text = searchable(`${product.marca} ${product.variante}${packLabel(product)} ${product.gtin ?? ""}`);
     return terms.every((term) => text.includes(term));
   });
@@ -595,8 +609,9 @@ function renderProductList() {
   list.scrollTop = 0;
   list.hidden = !cards.length;
   selectResults.hidden = !filtered;
+  clearFilters.disabled = !filtered;
   updateSelectResults(selected);
-  element("search-status").textContent = weightError ? "" : !cards.length ? "Sin resultados con estos filtros." :
+  element("search-status").textContent = !cards.length ? "Sin resultados con estos filtros." :
     `${cards.length} ${cards.length === 1 ? "producto" : "productos"}${filtered ? " con estos filtros" : " en esta categoría"}.`;
 }
 
@@ -636,16 +651,17 @@ function renderCategory() {
     selections.set(category.id, new Set(initial.map(({ id }) => id)));
   }
   productSearch.value = "";
-  minWeight.value = "";
-  maxWeight.value = "";
   const brands = new Map();
   for (const { marca } of category.productos) {
-    const key = searchable(marca);
+    const key = brandKey(marca);
     if (!brands.has(key)) brands.set(key, marca);
   }
-  const brandOptions = [...brands].sort(([, a], [, b]) => a.localeCompare(b, "es-AR"));
-  productBrand.replaceChildren(new Option("Todas las marcas", ""),
-    ...brandOptions.map(([key, name]) => new Option(name, key)));
+  setFilterOptions(brandOptions, [...brands].sort(([, a], [, b]) => a.localeCompare(b, "es-AR")));
+  const weights = new Set(category.productos.map((product) => product.envase_g));
+  const sizes = [...weights].filter((weight) => weight != null).sort((a, b) => a - b)
+    .map((weight) => [weight, `${display(weight)} g`]);
+  if (weights.has(null) || weights.has(undefined)) sizes.push(["", "Sin dato de peso"]);
+  setFilterOptions(weightOptions, sizes);
   renderProductList();
   const buttons = category.comparaciones.map((id) => {
     const button = tag("button", presets[id].label);
@@ -678,8 +694,14 @@ clearSelection.addEventListener("click", () => {
   render();
   selectAll.focus();
 });
-for (const input of [productSearch, minWeight, maxWeight]) input.addEventListener("input", renderProductList);
-productBrand.addEventListener("change", renderProductList);
+productSearch.addEventListener("input", renderProductList);
+productFilters.addEventListener("change", renderProductList);
+clearFilters.addEventListener("click", () => {
+  productSearch.value = "";
+  for (const input of productFilters.querySelectorAll("input:checked")) input.checked = false;
+  renderProductList();
+  productSearch.focus();
+});
 element("presets").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-preset]");
   if (!button) return;
