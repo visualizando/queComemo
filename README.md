@@ -1,6 +1,6 @@
 # Qué comemos
 
-Prototipo para comparar cinco yogures de sabor natural. Permite elegir productos, nutrientes para cada eje, color y tamaño de los puntos, y mostrar valores por 100 g, por porción o por envase.
+Prototipo para comparar alimentos dentro de una categoría. El catálogo incluye cinco yogures de sabor natural y tres quesos crema y untables. Permite elegir productos, nutrientes para cada eje, color y tamaño de los puntos, y mostrar valores por 100 g, por porción o por envase.
 
 El catálogo mantiene los valores originales por porción y enlaces a sus fuentes. Los datos ausentes aparecen como tales. La normalización se calcula al mostrar la comparación.
 
@@ -21,7 +21,8 @@ Cada push a `main` publica `site/dist` mediante GitHub Actions en [GitHub Pages]
 
 ## Datos y auditoría
 
-- [Catálogo del piloto](data/piloto-yogures.json)
+- [Catálogo de yogures](data/piloto-yogures.json)
+- [Catálogo de quesos crema y untables](data/piloto-quesos-crema.json)
 - [Auditoría de fuentes](docs/source-audit.md)
 - [Comparación tabular](docs/piloto-yogures.md)
 

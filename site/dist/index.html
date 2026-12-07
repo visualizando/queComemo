@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compará cinco yogures de sabor natural por los nutrientes que te importan.">
-  <title>Comparador de yogures · Qué comemos</title>
+  <meta name="description" content="Compará yogures, quesos crema y untables por los nutrientes que te importan.">
+  <title>Comparador de alimentos · Qué comemos</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="catalogo.js"></script>
   <script defer src="app.js"></script>
@@ -13,9 +13,9 @@
   <header class="topbar">
     <div class="wrap topbar-inner">
       <span class="wordmark"><span class="brand-mark" aria-hidden="true"></span>Qué comemos</span>
-      <span class="compact-title" aria-hidden="true">Comparador de yogures</span>
+      <span class="compact-title" aria-hidden="true">Comparador de alimentos</span>
       <nav class="section-nav" aria-label="Secciones del comparador">
-        <a class="products-jump" href="#seleccion">Yogures</a>
+        <a class="products-jump" href="#seleccion">Productos</a>
         <a href="#comparacion">Comparación</a>
         <a href="#fabricantes">Fabricantes</a>
         <a href="#nutricion">Nutrición</a>
@@ -25,16 +25,19 @@
   </header>
   <main class="wrap">
     <div class="intro">
-      <h1>Comparador de <em>yogures</em></h1>
-      <p>Elegí yogures de sabor natural y compará los nutrientes que te importan.</p>
+      <h1>Comparador de <em>alimentos</em></h1>
+      <p>Elegí una categoría y compará los productos que te interesan.</p>
     </div>
 
     <div class="workspace">
       <aside class="products panel" id="seleccion" aria-labelledby="products-title">
         <div class="section-head">
-          <h2 id="products-title">Yogures</h2>
+          <h2 id="products-title">Productos</h2>
           <span class="selection-count" id="selection-count"></span>
         </div>
+        <label class="category-control" for="product-category">Categoría
+          <select id="product-category"></select>
+        </label>
         <div id="products" class="product-list"></div>
         <button class="text-button" type="button" id="select-all">Seleccionar todos</button>
       </aside>
@@ -56,11 +59,7 @@
             <label><input type="radio" name="mode" value="bars"> Un nutriente</label>
           </fieldset>
           <div class="chart-controls">
-            <div id="presets" class="presets" aria-label="Ejemplos de comparación">
-              <button type="button" data-preset="sugars">Proteína y azúcares</button>
-              <button type="button" data-preset="sodium">Proteína y sodio</button>
-              <button type="button" data-preset="fat">Proteína y grasas saturadas</button>
-            </div>
+            <div id="presets" class="presets" aria-label="Ejemplos de comparación"></div>
             <div class="axis-controls">
               <div class="axis">
                 <label id="x-label" for="x-nutrient">Eje horizontal</label>
@@ -107,7 +106,7 @@
           <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla nutricional desplazable">
             <table id="nutrition-table" aria-describedby="heatmap-note"></table>
           </div>
-          <p class="muted table-note" id="heatmap-note">Cada fila tiene su propia escala para los yogures seleccionados. Los valores iguales comparten tono. El guion indica que falta el dato.</p>
+          <p class="muted table-note" id="heatmap-note">Cada fila tiene su propia escala para los productos seleccionados. Los valores iguales comparten tono. El guion indica que falta el dato.</p>
         </section>
 
         <details class="panel sources" id="fuentes">

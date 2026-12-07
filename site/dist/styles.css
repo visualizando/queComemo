@@ -53,6 +53,8 @@ h2 { font: 400 clamp(1.5rem, 3vw, 2.1rem)/1.1 var(--serif); letter-spacing: -.03
 .selection-count, .muted { color: var(--muted); font-size: .83rem; }
 .selection-count, td, .ticks, .bar-value { font-variant-numeric: tabular-nums; }
 .product-list { display: grid; gap: .4rem; margin-top: 1rem; }
+.category-control { display: grid; gap: .3rem; margin-top: .85rem; font-size: .85rem; font-weight: 650; }
+.category-control select { width: 100%; font-weight: 400; }
 .product {
   display: grid; grid-template-columns: 1rem minmax(0, 1fr); gap: .7rem; align-items: start;
   min-height: 58px; cursor: pointer; padding: .65rem .55rem; border: 1px solid var(--line); border-radius: 9px;

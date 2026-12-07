@@ -14,9 +14,10 @@ const nutrients = {
   fibra_g: ["Fibra", "g"],
 };
 const presets = {
-  sugars: "azucares_totales_g",
-  sodium: "sodio_mg",
-  fat: "grasas_saturadas_g",
+  sugars: { label: "Proteína y azúcares", x: "azucares_totales_g", y: "proteinas_g", yDirection: "more" },
+  sodium: { label: "Proteína y sodio", x: "sodio_mg", y: "proteinas_g", yDirection: "more" },
+  fat: { label: "Proteína y grasas saturadas", x: "grasas_saturadas_g", y: "proteinas_g", yDirection: "more" },
+  "sodium-fat": { label: "Sodio y grasas saturadas", x: "sodio_mg", y: "grasas_saturadas_g", yDirection: "less" },
 };
 const bases = { "100g": "Por 100 g", porcion: "Por porción", envase: "Por envase" };
 const format = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 });
@@ -33,6 +34,10 @@ const insight = element("insight");
 const table = element("nutrition-table");
 const list = element("products");
 const status = element("chart-status");
+const categorySelect = element("product-category");
+const categories = new Map(catalog.categorias.map((group) => [group.id, group]));
+const selections = new Map();
+let category = catalog.categorias[0];
 let plotObserver;
 let tooltipOwner;
 let tooltipPinned = false;
@@ -113,7 +118,8 @@ function measure(key) {
 
 function selectedProducts() {
   const selected = new Set(Array.from(list.querySelectorAll("input:checked"), (input) => input.value));
-  return catalog.productos.filter((product) => selected.has(product.id));
+  selections.set(category.id, selected);
+  return category.productos.filter((product) => selected.has(product.id));
 }
 
 function pointChoices(points, xPref, yPref) {
@@ -226,7 +232,7 @@ function renderScatter(products) {
   const xTitle = measure(xNutrient.value);
   const yTitle = measure(yNutrient.value);
   if (!known.length) {
-    graph.append(tag("p", "No hay yogures con datos para ambos ejes. Probá otros nutrientes.", "empty"));
+    graph.append(tag("p", "No hay productos con datos para ambos ejes. Probá otros nutrientes.", "empty"));
     showMissing(missing);
     return;
   }
@@ -354,7 +360,7 @@ function renderBars(products) {
     const names = values.filter(({ amount }) => amount !== null && Math.abs(amount - best) < 1e-9)
       .map(({ product }) => product.marca);
     const label = xDirection.value === "more" ? "Mayor valor" : "Menor valor";
-    insight.append(tag("p", `${label} entre los yogures con datos · ${names.join(", ")}.`));
+    insight.append(tag("p", `${label} entre los productos con datos · ${names.join(", ")}.`));
   }
   showMissing(values.filter(({ amount }) => amount === null).map(({ product }) => product));
 }
@@ -449,8 +455,8 @@ function render() {
   plotObserver?.disconnect();
   const products = selectedProducts();
   const scatter = document.querySelector('input[name="mode"]:checked').value === "scatter";
-  element("selection-count").textContent = `${products.length} de ${catalog.productos.length}`;
-  element("select-all").disabled = products.length === catalog.productos.length;
+  element("selection-count").textContent = `${products.length} de ${category.productos.length}`;
+  element("select-all").disabled = products.length === category.productos.length;
   element("presets").hidden = !scatter;
   element("y-axis").hidden = !scatter;
   element("encoding-controls").hidden = !scatter;
@@ -458,15 +464,16 @@ function render() {
   for (const option of xNutrient.options) option.disabled = scatter && option.value === yNutrient.value;
   for (const option of yNutrient.options) option.disabled = option.value === xNutrient.value;
   for (const button of element("presets").querySelectorAll("button")) {
-    const active = xNutrient.value === presets[button.dataset.preset] && yNutrient.value === "proteinas_g"
-      && xDirection.value === "less" && yDirection.value === "more";
+    const preset = presets[button.dataset.preset];
+    const active = xNutrient.value === preset.x && yNutrient.value === preset.y
+      && xDirection.value === "less" && yDirection.value === preset.yDirection;
     button.setAttribute("aria-pressed", String(active));
   }
 
   graph.replaceChildren();
   insight.replaceChildren();
   if (products.length < 2) {
-    graph.append(tag("p", "Elegí al menos dos yogures para comparar.", "empty"));
+    graph.append(tag("p", "Elegí al menos dos productos para comparar.", "empty"));
   } else if (scatter) {
     renderScatter(products);
   } else {
@@ -476,41 +483,64 @@ function render() {
   renderManufacturers(products);
   renderTable(products, scatter ? [xNutrient.value, yNutrient.value] : [xNutrient.value]);
   const notes = Array.from(insight.querySelectorAll("p"), (note) => note.textContent).join(" ");
-  status.textContent = products.length < 2 ? "Elegí al menos dos yogures." :
-    `${products.length} yogures. ${bases[base.value]}. ${notes}`;
+  const selection = products.length < 2 ? "Elegí al menos dos productos." :
+    `${products.length} productos. ${bases[base.value]}. ${notes}`;
+  status.textContent = `${category.nombre}. ${selection}`;
 }
 
-for (const product of catalog.productos) {
-  const card = tag("label", undefined, "product");
-  const input = tag("input");
-  input.type = "checkbox";
-  input.value = product.id;
-  input.checked = true;
-  const details = tag("span");
-  const pack = product.envase_g == null ? "" : ` · ${product.envase_g} g`;
-  details.append(tag("b", product.marca), tag("small", product.variante + pack));
-  card.append(input, details);
-  list.append(card);
+function applyPreset(id) {
+  const preset = presets[id];
+  xNutrient.value = preset.x;
+  yNutrient.value = preset.y;
+  xDirection.value = "less";
+  yDirection.value = preset.yDirection;
+}
 
-  const source = tag("div");
-  const body = tag("p", product.nota);
-  addLink(body, product.fuente.tipo, product.fuente.url);
-  if (product.identidad_url) addLink(body, "Ficha comercial", product.identidad_url);
-  const conflict = product.observacion_en_conflicto;
-  if (conflict) {
-    body.append(" ", conflict.nota);
-    addLink(body, conflict.fuente, conflict.url);
+function renderCategory() {
+  const sources = element("source-list");
+  const selected = selections.get(category.id);
+  list.replaceChildren();
+  sources.replaceChildren();
+  for (const product of category.productos) {
+    const card = tag("label", undefined, "product");
+    const input = tag("input");
+    input.type = "checkbox";
+    input.value = product.id;
+    input.checked = selected?.has(product.id) ?? true;
+    const details = tag("span");
+    const pack = product.envase_g == null ? "" : ` · ${product.envase_g} g`;
+    details.append(tag("b", product.marca), tag("small", product.variante + pack));
+    card.append(input, details);
+    list.append(card);
+
+    const source = tag("div");
+    const body = tag("p", product.nota);
+    addLink(body, product.fuente.tipo, product.fuente.url);
+    if (product.identidad_url) addLink(body, "Ficha comercial", product.identidad_url);
+    const conflict = product.observacion_en_conflicto;
+    if (conflict) {
+      body.append(" ", conflict.nota);
+      addLink(body, conflict.fuente, conflict.url);
+    }
+    source.append(tag("strong", product.marca + pack), body);
+    sources.append(source);
   }
-  source.append(tag("strong", product.marca + pack), body);
-  element("source-list").append(source);
+  sources.append(tag("p", `Fuentes consultadas el ${category.consultado_el}. Los valores se calculan desde la porción declarada.`));
+
+  const buttons = category.comparaciones.map((id) => {
+    const button = tag("button", presets[id].label);
+    button.type = "button";
+    button.dataset.preset = id;
+    return button;
+  });
+  element("presets").replaceChildren(...buttons);
+  applyPreset(category.comparaciones[0]);
 }
-element("source-list").append(tag("p", `Fuentes consultadas el ${catalog.consultado_el}. Los valores se calculan desde la porción declarada.`));
 
 for (const select of [xNutrient, yNutrient, colorNutrient, sizeNutrient]) {
   for (const key of Object.keys(nutrients)) select.add(new Option(measure(key), key));
 }
-xNutrient.value = presets.sugars;
-yNutrient.value = "proteinas_g";
+for (const group of categories.values()) categorySelect.add(new Option(group.nombre, group.id));
 
 element("select-all").addEventListener("click", () => {
   for (const input of list.querySelectorAll("input")) input.checked = true;
@@ -520,10 +550,7 @@ element("select-all").addEventListener("click", () => {
 element("presets").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-preset]");
   if (!button) return;
-  xNutrient.value = presets[button.dataset.preset];
-  yNutrient.value = "proteinas_g";
-  xDirection.value = "less";
-  yDirection.value = "more";
+  applyPreset(button.dataset.preset);
   render();
 });
 const topbar = document.querySelector(".topbar");
@@ -569,9 +596,14 @@ navigationObserver.observe(document.querySelector(".results"));
 window.addEventListener("scroll", updateSectionMenu, { passive: true });
 document.addEventListener("change", (event) => {
   if (!event.target.matches("select, input")) return;
+  if (event.target === categorySelect) {
+    category = categories.get(categorySelect.value);
+    renderCategory();
+  }
   if (event.target.name === "mode" && event.target.value === "scatter" && xNutrient.value === yNutrient.value) {
     yNutrient.value = xNutrient.value === "proteinas_g" ? "sodio_mg" : "proteinas_g";
   }
   render();
 });
+renderCategory();
 render();

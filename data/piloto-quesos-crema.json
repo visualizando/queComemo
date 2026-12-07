@@ -1,0 +1,58 @@
+{
+  "consultado_el": "2026-12-06",
+  "productos": [
+    {
+      "id": "casancrem-clasico-290",
+      "marca": "Casancrem",
+      "variante": "Queso crema clásico",
+      "gtin": null,
+      "envase_g": 290,
+      "porcion_g": 30,
+      "fuente": {
+        "tipo": "Tabla oficial de Casancrem",
+        "url": "https://www.casancrem.com.ar/productos/clasico-290g/"
+      },
+      "por_porcion": {
+        "energia_kcal": "66", "carbohidratos_g": "1,5", "azucares_totales_g": "1,2",
+        "azucares_anadidos_g": "0", "proteinas_g": "1,8", "grasas_totales_g": "5,9",
+        "grasas_saturadas_g": "3,4", "grasas_trans_g": "0,2", "fibra_g": "0", "sodio_mg": "61"
+      }
+    },
+    {
+      "id": "tregar-queso-crema-280",
+      "marca": "Tregar",
+      "variante": "Queso crema clásico",
+      "gtin": null,
+      "envase_g": 280,
+      "porcion_g": 30,
+      "fuente": {
+        "tipo": "Ficha técnica de Tregar",
+        "url": "https://www.tregar.com.ar/wp-content/uploads/2024/11/FICHA-TECNICA-INF-NUTRI-QCREMA-CLASICO-TREGAR-280.pdf#page=1"
+      },
+      "nota": "La ficha publica la misma tabla para los potes de 200 y 280 g.",
+      "por_porcion": {
+        "energia_kcal": "72", "carbohidratos_g": "1", "azucares_totales_g": null,
+        "azucares_anadidos_g": null, "proteinas_g": "2.7", "grasas_totales_g": "6.3",
+        "grasas_saturadas_g": "3.9", "grasas_trans_g": "0", "fibra_g": "0", "sodio_mg": "77"
+      }
+    },
+    {
+      "id": "milkaut-crematto-285",
+      "marca": "Milkaut",
+      "variante": "Crematto clásico · queso procesado untable",
+      "gtin": "7794820903063",
+      "envase_g": 285,
+      "porcion_g": 30,
+      "fuente": {
+        "tipo": "Tabla oficial de Savencia",
+        "url": "https://www.savencia-fd.com.ar/marcas/milkaut/productos/crematto-clasico/"
+      },
+      "identidad_url": "https://www1.milkaut.com.ar/autogestion/pdf/catalogo.pdf#page=25",
+      "por_porcion": {
+        "energia_kcal": "88", "carbohidratos_g": "2,6", "azucares_totales_g": "1,6",
+        "azucares_anadidos_g": "0", "proteinas_g": "1,4", "grasas_totales_g": "8,0",
+        "grasas_saturadas_g": "5,3", "grasas_trans_g": "0,4", "fibra_g": "0", "sodio_mg": "67"
+      }
+    }
+  ]
+}
